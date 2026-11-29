@@ -369,6 +369,25 @@
     "regard": "hors goût"
   },
   {
+    "id": "friday",
+    "titre": "Friday",
+    "auteurs": [
+      "Ed Brubaker",
+      "Marcos Martín"
+    ],
+    "editeur": "Glénat",
+    "categorie": "Comics",
+    "genres": [
+      "polar",
+      "fantastique"
+    ],
+    "statut": "terminée",
+    "tomes_parus": 3,
+    "suivie": false,
+    "note": 8,
+    "avis": "Dessin très sympa, T1 lu seulement : histoire en construction mais très curieux de la suite."
+  },
+  {
     "id": "gaston-lagaffe",
     "titre": "Gaston Lagaffe",
     "auteurs": [
