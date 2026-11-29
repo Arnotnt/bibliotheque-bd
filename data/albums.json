@@ -864,6 +864,15 @@
     "date_ajout": null
   },
   {
+    "serie_id": "friday",
+    "tome": 1,
+    "titre": "Livre 1",
+    "ean": "9782344055038",
+    "possede": false,
+    "lu": true,
+    "date_ajout": "2026-11-29"
+  },
+  {
     "serie_id": "gaston-lagaffe",
     "tome": 5,
     "titre": "Le Lourd Passé de Lagaffe",
