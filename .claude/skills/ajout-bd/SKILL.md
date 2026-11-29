@@ -57,3 +57,4 @@ Sources, dans cet ordre :
 2. `python3 scripts/verifier_donnees.py` : 0 erreur.
 3. Commiter `data/` avec un message clair (« Ajout Blacksad T8, lu, possédé »), qui cite les sources de `tomes_parus`, des EAN et des couvertures choisies à la main.
 4. Si l'on n'est pas sur `main` ou si la branche est protégée : branche `data-…` et PR, comme d'habitude.
+5. **Fusionner soi-même la PR** (OPT-06, accord du PO du 2026-11-29), à deux conditions : elle ne touche que `data/`, et l'Action `verifier` est passée. Vérifier ensuite qu'elle est bien fusionnée (`merged: true`) avant de l'annoncer au PO. Si une condition manque, laisser la PR au PO.
