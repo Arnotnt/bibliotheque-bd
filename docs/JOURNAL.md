@@ -3,7 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
-- 2026-11-30 — OPT-07 — Ménage : 23 lignes de CSS mort ou en double retirées (bloc sombre redondant avec `data-theme`, `.rows .r-own`, `.r-miss`, `.seg-own`, `.annonces a`, `.site-footer a`, doublons de `.cover`, `.note-badge` et `.sr-only`), `id="contenu"` inutilisé ; « derniers ajouts » retiré de `CLAUDE.md` et de la description de `stats.html`, structure complétée (`docs/veille/`, `docs/audit/`, `docs/mockups/source/`, `import/`), historique des sprints et en-tête de `setup_github.sh` à jour (#PR)
+- 2026-11-30 — OPT-07 — Ménage : 23 lignes de CSS mort ou en double retirées (bloc sombre redondant avec `data-theme`, `.rows .r-own`, `.r-miss`, `.seg-own`, `.annonces a`, `.site-footer a`, doublons de `.cover`, `.note-badge` et `.sr-only`), `id="contenu"` inutilisé ; « derniers ajouts » retiré de `CLAUDE.md` et de la description de `stats.html`, structure complétée (`docs/veille/`, `docs/audit/`, `docs/mockups/source/`, `import/`), historique des sprints et en-tête de `setup_github.sh` à jour (#114)
 - 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
 - 2026-11-29 — OPT-06 — Claude fusionne lui-même la PR d'un ajout de lecture (skill `ajout-bd`) si elle ne touche que `data/` et que l'Action `verifier` est passée ; `CLAUDE.md` et la skill mis à jour (#101)
 - 2026-11-18 — OPT-05 — La veille mensuelle n'écrit plus dans `docs/JOURNAL.md` (son compte rendu `docs/veille/AAAA-MM.md` en tient lieu) : sa PR n'entre plus en conflit avec les autres ; `CLAUDE.md` et prompt de la routine mis à jour (#98)
