@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-11-30 — US-33 — Couverture de chaque tome : page série en cartes comme l'accueil (4 par ligne, 3 sur téléphone, petites cases gardées au-delà de 12 tomes), fiches « À acheter » avec couverture, numéro, titre et EAN ; 23 tomes à acheter ajoutés à `albums.json` (`possede: false, lu: false`) avec EAN et titre ; `couvertures.py` génère `couvertures_tomes.json` (221 tomes, dont 10 manuelles) avec mémoire des EAN testés ; maquette validée (#PR)
 - 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
 - 2026-11-29 — OPT-06 — Claude fusionne lui-même la PR d'un ajout de lecture (skill `ajout-bd`) si elle ne touche que `data/` et que l'Action `verifier` est passée ; `CLAUDE.md` et la skill mis à jour (#101)
 - 2026-11-18 — OPT-05 — La veille mensuelle n'écrit plus dans `docs/JOURNAL.md` (son compte rendu `docs/veille/AAAA-MM.md` en tient lieu) : sa PR n'entre plus en conflit avec les autres ; `CLAUDE.md` et prompt de la routine mis à jour (#98)
