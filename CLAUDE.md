@@ -13,7 +13,7 @@ mockups, user stories en issues GitHub, sprints, pull requests et revues.
 
 ## Rôles
 - **Arnaud** : Product Owner et reviewer. Il priorise, pose les milestones, valide les mockups, relit et fusionne les PR.
-- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne fusionne jamais et ne pose jamais de milestone seul.
+- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne fusionne jamais et ne pose jamais de milestone seul, **sauf** la PR d'un ajout de lecture (skill `ajout-bd`, OPT-06, 2026-11-29) : Claude la fusionne lui-même si elle ne touche que `data/` et que l'Action `verifier` est passée.
 
 ## Organisation agile dans GitHub
 
@@ -183,7 +183,7 @@ docs/JOURNAL.md  docs/retro.md  docs/mockups/
 - En fin de sprint, proposer la démo (ce qui est en ligne) et une rétro de 3 lignes.
 
 ## Demandes types (gestion courante, sans issue)
-- « J'ai acheté et lu Blacksad tome 8 » / « J'ai lu Undertaker 1 à 3 chez un ami » → **skill `ajout-bd`** (`.claude/skills/ajout-bd/SKILL.md`, OPT-03) : série créée si besoin, albums, EAN (BnF, libraires), titres, couverture (Claude ajoute lui-même une couverture manuelle si Open Library ne trouve rien, le PO corrige ensuite), note et avis, vérification et commit. Testée le 2026-11-15 sur Les 5 Terres, Dead Train, Cyborgs et RIP.
+- « J'ai acheté et lu Blacksad tome 8 » / « J'ai lu Undertaker 1 à 3 chez un ami » → **skill `ajout-bd`** (`.claude/skills/ajout-bd/SKILL.md`, OPT-03) : série créée si besoin, albums, EAN (BnF, libraires), titres, couverture (Claude ajoute lui-même une couverture manuelle si Open Library ne trouve rien, le PO corrige ensuite), note et avis, vérification, commit, PR **fusionnée par Claude** une fois l'Action passée (OPT-06). Testée le 2026-11-15 sur Les 5 Terres, Dead Train, Cyborgs et RIP.
 - « Note Tyler Cross 9/10 : ambiance géniale » → mettre à jour la série.
   `note` : entier de 0 à 10 ; `avis` : le texte donné, avec une majuscule et un point final, sans le réécrire. Testé le 2026-11-14 sur Okko.
   Si l'avis indique un `regard` (« classique », « pour la jeunesse », « pas mon style », « j'ai arrêté »), le proposer et l'ajouter après mon accord.
