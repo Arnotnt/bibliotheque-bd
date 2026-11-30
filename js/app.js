@@ -338,15 +338,21 @@ const TRIS = {
  * Séries retenues par les réglages de l'accueil, dans l'ordre demandé.
  * Recherche : titre + auteurs, sans accents ni casse.
  */
+/** Vrai si `cle` est une entrée propre de `table` : « constructor » ou « toString » venus de
+    l'URL ne sont pas des réglages (BUG-03). */
+function estCle(table, cle) {
+  return typeof cle === 'string' && Object.prototype.hasOwnProperty.call(table, cle);
+}
+
 function filtrerSeries(series, { filtre = 'tout', recherche = '', regard = 'toutes', suivies = false, tri = 'titre', genre = '' } = {}) {
-  const garder = FILTRES[filtre] || FILTRES.tout;
-  const garderRegard = FILTRES_REGARD[regard] || FILTRES_REGARD.toutes;
+  const garder = estCle(FILTRES, filtre) ? FILTRES[filtre] : FILTRES.tout;
+  const garderRegard = estCle(FILTRES_REGARD, regard) ? FILTRES_REGARD[regard] : FILTRES_REGARD.toutes;
   const mots = normaliser(recherche).split(/\s+/).filter(Boolean);
   return series
     .filter(s => garder(s) && garderRegard(s) && (!suivies || s.suivie === true) &&
       (!genre || (s.genres || []).includes(genre)) &&
       mots.every(m => s.texteRecherche.includes(m)))
-    .sort((TRIS[tri] || TRIS.titre).comparer);
+    .sort((estCle(TRIS, tri) ? TRIS[tri] : TRIS.titre).comparer);
 }
 
 function pageCollection(series) {
@@ -365,11 +371,11 @@ function pageCollection(series) {
 
   // État initial lu dans l'URL (?q=…&filtre=…&regard=…&suivies=1&tri=…) pour pouvoir partager une vue.
   const params = new URLSearchParams(location.search);
-  let filtre = FILTRES[params.get('filtre')] ? params.get('filtre') : 'tout';
+  let filtre = estCle(FILTRES, params.get('filtre')) ? params.get('filtre') : 'tout';
   let suivies = params.get('suivies') === '1';
   champ.value = params.get('q') || '';
-  choixRegard.value = FILTRES_REGARD[params.get('regard')] ? params.get('regard') : 'toutes';
-  choixTri.value = TRIS[params.get('tri')] ? params.get('tri') : 'titre';
+  choixRegard.value = estCle(FILTRES_REGARD, params.get('regard')) ? params.get('regard') : 'toutes';
+  choixTri.value = estCle(TRIS, params.get('tri')) ? params.get('tri') : 'titre';
 
   // Genres (US-17, US-23) : liste déroulante des seuls genres présents, avec leur nombre de séries.
   const nbParGenre = new Map();
@@ -407,7 +413,7 @@ function pageCollection(series) {
     liste.classList.toggle('mur', vue === 'couvertures');
     boutonSuivies.setAttribute('aria-pressed', String(suivies));
     reinit.hidden = reglagesParDefaut();
-    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ' · ' + (TRIS[choixTri.value] || TRIS.titre).libelle;
+    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ' · ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle;
     liste.innerHTML = resultats.map(carteHTML).join('');
     liste.hidden = resultats.length === 0;
     vide.hidden = resultats.length > 0;
@@ -1022,6 +1028,9 @@ function pageReco(series, recos) {
 
   const params = new URLSearchParams(location.search);
   let filtre = STATUTS_RECO.includes(params.get('statut')) ? params.get('statut') : 'tout';
+  // BUG-03 : la liste est construite après le chargement, donc le navigateur ne trouve pas
+  // l'ancre « #reco-<id> » (lien depuis « À acheter ») : on la garde et on y va nous-mêmes.
+  let ancre = location.hash;
 
   function afficher() {
     const resultats = filtre === 'tout' ? triees : triees.filter(r => r.statut === filtre);
@@ -1033,11 +1042,23 @@ function pageReco(series, recos) {
       : '<li class="message"><p>Aucune recommandation avec ce statut.</p></li>';
     const p = new URLSearchParams();
     if (filtre !== 'tout') p.set('statut', filtre);
-    history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+    history.replaceState(null, '', (p.toString() ? '?' + p : location.pathname) + ancre);
   }
 
-  puces.forEach(b => b.addEventListener('click', () => { filtre = b.dataset.filtre; afficher(); }));
+  puces.forEach(b => b.addEventListener('click', () => { filtre = b.dataset.filtre; ancre = ''; afficher(); }));
   afficher();
+  allerALaReco(ancre);
+}
+
+/** Fait défiler jusqu'à la reco visée par l'ancre « #reco-<id> », si elle est affichée. */
+function allerALaReco(ancre) {
+  if (!ancre || !ancre.startsWith('#reco-')) return;
+  let id;
+  try { id = decodeURIComponent(ancre.slice(1)); } catch (e) { return; }
+  const cible = document.getElementById(id);
+  if (!cible) return;
+  cible.scrollIntoView({ block: 'start' });
+  cible.classList.add('reco-ciblee');
 }
 
 /* ---------- Page : bilan de l'année (bilan.html?annee=AAAA, US-21) ---------- */
