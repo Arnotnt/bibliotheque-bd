@@ -15,20 +15,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14171F; --surf: #1E2230; --surf2: #2A2F40; --line: #F2EADD;
-    --ink: #F2EADD; --ink2: #BDB4A6;
-    --own: #D6B38E; --read: #8DB8E6; --onread: #10202F; --readtint: #1F3247;
-    --toread: #E9B455; --ontoread: #1A1612; --toreadtxt: #F0C470; --toreadtint: #3A2D17;
-    --miss: #EE8270; --misstint: #47231D;
-    --cover: #2A2F40; --covertxt: #BDB4A6;
-    --jaune: #FFC930; --rouge: #FF6A5A; --onrouge: #1B1B1B; --cyan: #5BC2EE;
-    --trame: rgba(242, 234, 221, 0.07);
-    color-scheme: dark;
-  }
-}
-
 :root[data-theme="dark"] {
   --bg: #14171F; --surf: #1E2230; --surf2: #2A2F40; --line: #F2EADD;
   --ink: #F2EADD; --ink2: #BDB4A6;
@@ -72,7 +58,8 @@ a { color: inherit; }
 /* US-34 : l'en-tête reste jaune dans les deux thèmes, l'anneau y est donc toujours noir (≈ 14:1). */
 .site-header :focus-visible { outline-color: #1B1B1B; }
 
-.sr-only {
+/* Masqué à l'écran, lu par les lecteurs d'écran (mur de couvertures : titre et détails des cartes). */
+.sr-only, .mur .card-body {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
@@ -227,16 +214,15 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .series-grid > li:nth-child(3n+2) .card { transform: rotate(0.5deg); }
 .series-grid > li .card:hover, .series-grid > li .card:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
 .cover {
-  position: relative; aspect-ratio: 3 / 4; background: var(--cover); border-bottom: 3px solid var(--ink);
+  position: relative; overflow: hidden; aspect-ratio: 3 / 4; background: var(--cover); border-bottom: 3px solid var(--ink);
   display: flex; align-items: center; justify-content: center;
 }
-.cover, .book-cover { position: relative; overflow: hidden; }
+.book-cover { position: relative; overflow: hidden; }
 .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.note-badge { z-index: 1; }
 .cover-initials { font-family: var(--f-lettrage); font-size: 44px; letter-spacing: 0.05em; color: var(--covertxt); }
 /* Note en explosion, façon onomatopée */
 .note-badge {
-  position: absolute; top: 2px; right: 2px; width: 70px; height: 70px;
+  position: absolute; z-index: 1; top: 2px; right: 2px; width: 70px; height: 70px;
   display: flex; align-items: center; justify-content: center; transform: rotate(8deg);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,3 60,20 80,9 78,31 97,34 84,50 97,66 78,69 80,91 60,80 50,97 40,80 20,91 22,69 3,66 16,50 3,34 22,31 20,9 40,20' fill='%23FFD23F' stroke='%231B1B1B' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   color: #1B1B1B; font-family: var(--f-lettrage); font-size: 17px; letter-spacing: 0.02em;
@@ -280,10 +266,6 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .mur .cover { border-bottom: 0; }
 .mur .cover-initials { font-size: 26px; }
 .mur .note-badge { top: 0; right: 0; width: 46px; height: 46px; font-size: 12px; }
-.mur .card-body {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-}
 
 
 /* Barre de progression d'une série */
@@ -468,9 +450,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
   min-height: 44px; padding: 4px 0; text-decoration: none; color: var(--ink);
 }
 .rows .r-titre { font-size: 15px; }
-.rows .r-own { font-size: 13px; color: var(--own); }
 .rows .r-toread { font-weight: 700; color: var(--toreadtxt); }
-.rows .r-miss { font-size: 14px; font-weight: 700; color: var(--miss); }
 .rows .bar { grid-column: 1 / -1; }
 .rows .r-tome { font-size: 13px; color: var(--ink2); }
 .rows .r-date { font-size: 14px; font-weight: 700; text-align: right; }
@@ -488,8 +468,6 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .annonces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .annonces li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 15px; }
 .annonces li span { color: var(--ink2); }
-.annonces a { color: var(--ink); }
-.rows .seg-own { background: var(--own); }
 
 .histo {
   display: grid; grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr)); gap: 6px; align-items: end;
@@ -652,7 +630,6 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 
 /* ---------- Pied de page ---------- */
 .site-footer { border-top: 4px solid var(--ink); background: var(--ink); color: var(--bg); padding: 16px; text-align: center; font-size: 13px; }
-.site-footer a { color: var(--jaune); }
 
 @media (prefers-reduced-motion: reduce) {
   .card, .series-grid > li .card, .series-grid > li .card:hover, .main-nav a[aria-current],
