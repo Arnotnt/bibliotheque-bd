@@ -64,7 +64,7 @@ Chaque issue porte exactement un label type, un epic, une priorité et une estim
 index.html          accueil : liste des séries, filtres, recherche
 serie.html          détail d'une série (?id=...)
 bilan.html          bilan de l'année en BD (?annee=AAAA, US-21) : albums lus, séries commencées et finies, genres, meilleures notes
-stats.html          tableau de bord : à acheter (+ classiques en option), à paraître, à lire, derniers ajouts, notes
+stats.html          tableau de bord : à acheter (+ classiques et recos en option), à paraître, à lire, pile à lire, notes, goûts
 reco.html           recommandations (data/reco.json), filtrables par statut
 auteur.html         page d'un auteur (?nom=...) : ses séries et ses recos
 css/style.css
@@ -81,7 +81,11 @@ scripts/import_bubble.py   import unique de l'export Bubble (CSV)
 scripts/setup_github.sh    création des labels, milestones et issues du Sprint 0
 scripts/verifier_donnees.py  vérification de data/*.json (format, doublons, cohérence) et des ?v=N des pages
 .github/workflows/verifier-donnees.yml  sur chaque PR : syntaxe du JavaScript (node --check), vérification des données, ?v=N augmenté si app.js ou style.css a changé
-docs/JOURNAL.md  docs/retro.md  docs/mockups/
+docs/JOURNAL.md  docs/retro.md
+docs/mockups/       captures des maquettes (README) ; source/ : fichiers sources des maquettes et de l'icône
+docs/veille/        comptes rendus des veilles (AAAA-MM-JJ.md, AAAA-MM.md pour la veille mensuelle)
+docs/audit/         audits du code (2026-11-15.md)
+import/export-bubble.csv  export Bubble d'origine (US-01), lu une seule fois par import_bubble.py
 .claude/skills/ajout-bd/SKILL.md  procédure d'ajout de BD (EAN, couverture…)
 .github/ISSUE_TEMPLATE/user-story.md
 .github/pull_request_template.md
@@ -258,7 +262,7 @@ Le backlog vit dans les issues GitHub et le [kanban](https://github.com/users/Ar
 | 3 | « Le site est complet et les données sont fiables » | OPT-01, DATA-01, DATA-02, US-13, US-11, US-12, OPT-02 | 18 |
 | 4 | « Mes notes reflètent mes goûts d'aujourd'hui, et le site explique pourquoi une série ne guide pas mes recos » | DATA-03, US-14, US-15 | 6 |
 | 5 | « Je trouve vite ce que je cherche, et je sais quoi acheter » | BUG-01, US-16, US-17, US-20, US-18, US-19, US-22 | 19 |
-| 6 | « Mon tableau de bord me dit quoi acheter et quoi lire, et je montre mes coups de cœur » | US-25, US-26 | 8 |
-| 7 | « Mon site me suit en librairie, connaît mes lectures, et la veille tourne seule » | BUG-02, OPT-04, US-21, DATA-04, US-28, US-29, US-30 (+ US-27 livrée en avance) | 24 |
+| 6 | « Mon tableau de bord me dit quoi acheter et quoi lire, et je montre mes coups de cœur » | US-25, US-26 (+ US-23, US-24 hors sprint) | 8 |
+| 7 | « Mon site me suit en librairie, connaît mes lectures, et la veille tourne seule » | BUG-02, OPT-04, US-21, DATA-04, US-28, US-29, US-30 (+ US-27 livrée en avance ; OPT-05, OPT-06, US-32 après la clôture) | 24 |
 
 Capacité : la charge se calcule sur la capacité de Claude ; le goulot est la revue du PO (rétros des sprints 1 et 2).

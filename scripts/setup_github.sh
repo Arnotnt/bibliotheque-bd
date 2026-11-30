@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Sprint 0 — crée les labels, les milestones Sprint 1 à 4 et les 12 issues du backlog.
+# HISTORIQUE (Sprint 0, 2026-11-14) — a créé les labels, les milestones Sprint 1 à 4 et les 12 issues
+# du backlog d'origine. Gardé pour mémoire : les sprints suivants se gèrent directement dans GitHub
+# (milestones posés par le PO, issues rédigées par Claude). Seule la partie « labels » reste utile.
 # Relançable : labels mis à jour (--force), milestones et issues déjà présents ignorés.
 # Les issues sont créées SANS milestone (posé par le PO au sprint planning).
 # L'ajout au Project « Bibliothèque BD » se fait à la main.
