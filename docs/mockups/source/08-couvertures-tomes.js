@@ -33,7 +33,8 @@
     const sid = new URLSearchParams(location.search).get('id');
     document.querySelectorAll('.tome-row').forEach(row => {
       const cell = row.querySelector(':scope > .cell');
-      const n = parseInt(cell && cell.textContent, 10);
+      if (!cell || cell.classList.contains('range')) return; // tranche « 9–20 » : laissée en case
+      const n = parseInt(cell.textContent, 10);
       if (!n) return;
       cell.outerHTML = vignette(sid, n, 'serie');
       const titre = row.querySelector('.tome-titre');
@@ -69,7 +70,7 @@
   }
 
   function go() {
-    if (document.querySelector('.tome-row')) { pageSerie(); note('<strong>Maquette US-33</strong> — vignette de couverture par tome ; numéro seul quand Open Library n’a pas d’image (T1 à T3 sans EAN, T6 à T8 trop récents).'); return true; }
+    if (document.querySelector('.tome-row')) { pageSerie(); note('<strong>Maquette US-33</strong> — les tomes en cartes, comme les séries de l’accueil (4 par ligne, 3 sur téléphone) ; numéro seul quand Open Library n’a pas d’image (T1 à T3 sans EAN, T6 à T8 trop récents).'); return true; }
     if (document.querySelector('.achats li.envie .tomes-grid')) { pageAchats(); note('<strong>Maquette US-33</strong> — chaque tome à acheter : couverture, numéro, titre et EAN à montrer au libraire. Couvertures et titres réels pour Undertaker et Le Scorpion seulement.'); return true; }
     return false;
   }
