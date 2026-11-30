@@ -237,12 +237,14 @@ function badgesCarteHTML(s) {
   return html ? '<div class="card-badges">' + html + '</div>' : '';
 }
 
-function carteHTML(s) {
+/* Carte d'une série ; titre en h2 sous le titre de page, h3 dans une section titrée en h2 (US-34). */
+function carteHTML(s, niveau) {
+  const h = niveau === 'h3' ? 'h3' : 'h2';
   return '<li><a class="card" href="serie.html?id=' + encodeURIComponent(s.id) + '" title="' + esc(s.titre) + '">' +
     '<div class="cover"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' +
     imageCouvertureHTML(s) + noteBadgeHTML(s.note) + '</div>' +
     '<div class="card-body">' +
-    '<h2>' + esc(s.titre) + '</h2>' +
+    '<' + h + '>' + esc(s.titre) + '</' + h + '>' +
     '<p class="card-authors">' + esc(auteursCourts(s.auteurs)) + '</p>' +
     badgesCarteHTML(s) +
     '<div class="card-stats">' +
@@ -457,7 +459,7 @@ const STATUTS_TOME = {
 
 const ICONE_MANQUANT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
 
-const LEGENDE_HTML = '<div class="legend boxed" aria-label="Légende des couleurs">' +
+const LEGENDE_HTML = '<div class="legend boxed" role="group" aria-label="Légende des couleurs">' +
   '<span><span class="swatch swatch-own" aria-hidden="true"></span>Possédé</span>' +
   '<span><span class="swatch swatch-read" aria-hidden="true"></span>Lu</span>' +
   '<span><span class="swatch swatch-toread" aria-hidden="true"></span>À lire</span>' +
@@ -834,7 +836,7 @@ function pageAuteur(series, recos) {
     '<div><h1 class="page-title">' + esc(nomAffiche) + '</h1><p class="count auteur-resume">' + resume.join(' · ') + '</p></div>' +
     (siennes.length
       ? '<section class="auteur-section" aria-labelledby="t-siennes"><h2 id="t-siennes">Dans ma collection</h2>' +
-        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(carteHTML).join('') + '</ul></section>'
+        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(s => carteHTML(s, 'h3')).join('') + '</ul></section>'
       : '') +
     (recosSiennes.length
       ? '<section class="auteur-section" aria-labelledby="t-recos"><h2 id="t-recos">À découvrir : recommandations</h2>' +
@@ -1123,7 +1125,7 @@ function bilanHTML(b) {
     (b.meilleures.length ? '<span class="pile-total bilan-note">' + b.meilleures[0].s.note + '/10</span>' : '') + '</div>' +
     listeSeriesBilanHTML(b.meilleures, 'Aucune série notée parmi celles lues cette année.') + '</section>';
   const mur = '<section class="auteur-section" aria-labelledby="t-mur-annee"><h2 id="t-mur-annee">Les séries de ' + b.annee + '</h2>' +
-    '<ul class="series-grid mur">' + b.seriesLues.map(x => carteHTML(x.s)).join('') + '</ul></section>';
+    '<ul class="series-grid mur">' + b.seriesLues.map(x => carteHTML(x.s, 'h3')).join('') + '</ul></section>';
   return kpis +
     '<div class="panels">' + panneauGenres + panneauNotes +
       '<section class="panel" aria-labelledby="t-commencees"><div class="panel-head"><div><h2 id="t-commencees">Commencées</h2><p>Première lecture de la série dans l’année</p></div></div>' +
@@ -1170,7 +1172,7 @@ function pageBilan(series) {
 async function demarrer() {
   initTheme();
   // Sur mobile, la navigation défile horizontalement : on garde l'onglet courant visible.
-  const courant = document.querySelector('.main-nav [aria-current="page"]');
+  const courant = document.querySelector('.main-nav [aria-current]');
   if (courant) courant.parentElement.scrollLeft = courant.offsetLeft - courant.parentElement.offsetLeft - 16;
   const page = document.body.dataset.page;
   const contenu = document.querySelector('main');

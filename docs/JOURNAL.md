@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-11-30 — US-34 — Accessibilité du thème « Planche » : anneau de focus noir dans l'en-tête (11,9:1 au lieu de 1,4:1 en sombre), flèche des listes à la couleur du thème, focus des puces non rogné, reco rejetée sans opacité (8,1:1 en clair au lieu de 3,7:1), un seul `h1` par page, cartes en `h3` sous un `h2`, légende en `role="group"`, onglet Collection marqué sur les pages série et auteur (#PR)
 - 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
 - 2026-11-29 — OPT-06 — Claude fusionne lui-même la PR d'un ajout de lecture (skill `ajout-bd`) si elle ne touche que `data/` et que l'Action `verifier` est passée ; `CLAUDE.md` et la skill mis à jour (#101)
 - 2026-11-18 — OPT-05 — La veille mensuelle n'écrit plus dans `docs/JOURNAL.md` (son compte rendu `docs/veille/AAAA-MM.md` en tient lieu) : sa PR n'entre plus en conflit avec les autres ; `CLAUDE.md` et prompt de la routine mis à jour (#98)
