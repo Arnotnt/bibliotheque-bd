@@ -11,6 +11,7 @@ Python standard uniquement, sans dépendance.
 """
 
 import datetime
+import difflib
 import json
 import re
 import subprocess
@@ -33,6 +34,18 @@ GENRES = {
 }
 # Valeurs du champ facultatif `regard` (DATA-03) : la série ne guide pas les recos.
 REGARDS = {"classique", "jeunesse", "hors goût", "non suivi"}
+CATEGORIES = {"BD", "Manga", "Comics"}
+
+# INC-01 : champs connus de chaque fichier. Un champ inconnu (faute de frappe sur un champ
+# facultatif, comme « coup_de_cœur ») serait ignoré en silence par le site : c'est une erreur.
+# Ajouter un champ au modèle de données = l'ajouter ici et dans CLAUDE.md.
+CHAMPS_SERIE = {"id", "titre", "auteurs", "editeur", "categorie", "genres", "statut", "tomes_parus",
+                "suivie", "note", "avis", "regard", "coup_de_coeur", "a_paraitre", "achat_arrete"}
+CHAMPS_ALBUM = {"serie_id", "tome", "titre", "ean", "possede", "lu", "date_ajout"}
+CHAMPS_RECO = {"id", "titre", "auteurs", "editeur", "tomes_parus", "statut_serie", "parution",
+               "pourquoi", "series_liees", "sources", "date_reco", "statut"}
+CHAMPS_A_PARAITRE = {"tome", "titre", "date", "a_verifier", "sources"}
+FORMAT_DATE_JOUR = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 erreurs = []
 avertissements = []
@@ -47,10 +60,36 @@ def avertir(fichier, message):
 
 
 def normaliser(texte):
-    """Minuscules, sans accents ni ponctuation : pour comparer des titres."""
-    texte = unicodedata.normalize("NFD", texte or "")
+    """Minuscules, sans accents ni ponctuation : pour comparer des titres (texte attendu, sinon « »)."""
+    texte = unicodedata.normalize("NFD", texte if isinstance(texte, str) else "")
     texte = "".join(c for c in texte if unicodedata.category(c) != "Mn")
     return re.sub(r"[^a-z0-9]+", " ", texte.lower()).strip()
+
+
+def est_parmi(valeur, valeurs):
+    """`valeur in valeurs` sans planter sur une valeur non hachable (liste, objet) : INC-01."""
+    return isinstance(valeur, (str, int, float, bool)) and valeur in valeurs
+
+
+def texte_ou_null(valeur):
+    return valeur is None or (isinstance(valeur, str) and bool(valeur.strip()))
+
+
+def verifier_champs(fichier, libelle, objet, connus):
+    """INC-01 : signale les champs inconnus, avec le champ connu le plus proche s'il y en a un."""
+    for champ in objet:
+        if champ not in connus:
+            proche = difflib.get_close_matches(normaliser(champ).replace(" ", "_"), sorted(connus), n=1, cutoff=0.6)
+            erreur(fichier, f"{libelle} : champ inconnu « {champ} »" + (f" (vouliez-vous dire « {proche[0]} » ?)" if proche else ""))
+
+
+# INC-01 : entrée en cours de vérification, pour qu'une donnée de type inattendu donne un
+# message lisible (fichier et entrée) au lieu d'une trace Python.
+entree_courante = {"fichier": "", "libelle": ""}
+
+
+def suivre(fichier, libelle):
+    entree_courante["fichier"], entree_courante["libelle"] = fichier, libelle
 
 
 def est_entier(valeur):
@@ -81,7 +120,8 @@ def charger(nom):
 def verifier_id(fichier, ident, deja_vus, libelle):
     if not isinstance(ident, str) or not FORMAT_ID.match(ident):
         erreur(fichier, f"{libelle} : id « {ident} » invalide (minuscules, sans accents, tirets)")
-    elif ident in deja_vus:
+        return
+    if ident in deja_vus:
         erreur(fichier, f"{libelle} : id « {ident} » en double")
     deja_vus.add(ident)
 
@@ -138,6 +178,7 @@ def verifier_a_paraitre(f, libelle, s):
             continue
         tome = a.get("tome")
         lib = f"{libelle} T{tome} à paraître"
+        verifier_champs(f, lib, a, CHAMPS_A_PARAITRE)
         if not (est_entier(tome) and tome >= 1):
             erreur(f, f"{lib} : tome doit être un entier ≥ 1")
         elif tome in vus:
@@ -162,14 +203,28 @@ def verifier_a_paraitre(f, libelle, s):
 def verifier_series(series):
     f = "series.json"
     ids = set()
+    titres = {}
     for i, s in enumerate(series):
         if not isinstance(s, dict):
             erreur(f, f"entrée n°{i + 1} : doit être un objet")
             continue
         libelle = f"série « {s.get('id', f'n°{i + 1}')} »"
+        suivre(f, libelle)
+        verifier_champs(f, libelle, s, CHAMPS_SERIE)
         verifier_id(f, s.get("id"), ids, libelle)
         if not isinstance(s.get("titre"), str) or not s["titre"].strip():
-            erreur(f, f"{libelle} : titre manquant")
+            erreur(f, f"{libelle} : titre manquant (texte non vide)")
+        else:
+            cle = normaliser(s["titre"])
+            if cle in titres:
+                erreur(f, f"{libelle} : même titre que la série « {titres[cle]} » (série en double sous un autre id ?)")
+            titres.setdefault(cle, s.get("id"))
+        if not texte_ou_null(s.get("editeur")):
+            erreur(f, f"{libelle} : editeur doit être un texte ou null")
+        if not texte_ou_null(s.get("avis")):
+            erreur(f, f"{libelle} : avis doit être un texte ou null")
+        if "categorie" in s and not est_parmi(s["categorie"], CATEGORIES):
+            erreur(f, f"{libelle} : categorie « {s['categorie']} » non autorisée ({', '.join(sorted(CATEGORIES))})")
         if not est_liste_de_textes(s.get("auteurs", None)):
             erreur(f, f"{libelle} : auteurs doit être une liste de noms")
         elif not s["auteurs"]:
@@ -183,9 +238,9 @@ def verifier_series(series):
             if len(set(genres)) != len(genres):
                 erreur(f, f"{libelle} : genre en double")
             for g in genres:
-                if g not in GENRES:
+                if not est_parmi(g, GENRES):
                     erreur(f, f"{libelle} : genre « {g} » hors de la liste autorisée (voir CLAUDE.md)")
-        if s.get("statut") not in STATUTS_SERIE:
+        if not est_parmi(s.get("statut"), STATUTS_SERIE):
             erreur(f, f"{libelle} : statut « {s.get('statut')} » non autorisé ({', '.join(sorted(STATUTS_SERIE))})")
         tp = s.get("tomes_parus")
         if not (est_entier(tp) and tp >= 1):
@@ -195,7 +250,7 @@ def verifier_series(series):
         note = s.get("note")
         if note is not None and not (est_entier(note) and 0 <= note <= 10):
             erreur(f, f"{libelle} : note « {note} » invalide (entier de 0 à 10, ou null)")
-        if "regard" in s and s["regard"] not in REGARDS:
+        if "regard" in s and not est_parmi(s["regard"], REGARDS):
             erreur(f, f"{libelle} : regard « {s['regard']} » non autorisé ({', '.join(sorted(REGARDS))}), "
                       "ou champ absent si la série reflète mes goûts actuels")
         # US-26 : coup de cœur donné au cas par cas par Arnaud ; champ absent sinon, jamais false.
@@ -215,15 +270,25 @@ def verifier_albums(albums, series_par_id):
     f = "albums.json"
     couples = set()
     max_tome = {}
+    eans = {}
     for i, a in enumerate(albums):
         if not isinstance(a, dict):
             erreur(f, f"entrée n°{i + 1} : doit être un objet")
             continue
         sid, tome = a.get("serie_id"), a.get("tome")
         libelle = f"album {sid} T{tome}"
-        if sid not in series_par_id:
+        suivre(f, libelle)
+        verifier_champs(f, libelle, a, CHAMPS_ALBUM)
+        if not isinstance(sid, str):
+            erreur(f, f"{libelle} : serie_id doit être un texte (id de la série)")
+            sid = None
+        elif sid not in series_par_id:
             erreur(f, f"{libelle} : serie_id « {sid} » absent de series.json")
-        if not (est_entier(tome) and tome >= 1):
+        if not texte_ou_null(a.get("titre")):
+            erreur(f, f"{libelle} : titre doit être un texte ou null")
+        if sid is None:
+            pass
+        elif not (est_entier(tome) and tome >= 1):
             erreur(f, f"{libelle} : tome doit être un entier ≥ 1")
         elif (sid, tome) in couples:
             erreur(f, f"{libelle} : en double")
@@ -233,11 +298,21 @@ def verifier_albums(albums, series_par_id):
         for champ in ("possede", "lu"):
             if not isinstance(a.get(champ), bool):
                 erreur(f, f"{libelle} : {champ} doit valoir true ou false")
+        # US-33 : ni possédé ni lu = « tome à acheter », gardé pour son EAN, son titre et sa
+        # couverture. Il doit être paru et n'entre pas dans ma vie de lecteur (pas de date).
         if a.get("possede") is False and a.get("lu") is False:
-            avertir(f, f"{libelle} : ni possédé ni lu, l'entrée est inutile")
+            tp = series_par_id.get(sid, {}).get("tomes_parus") if isinstance(series_par_id.get(sid), dict) else None
+            if est_entier(tome) and est_entier(tp) and tome > tp:
+                erreur(f, f"{libelle} : tome à acheter non paru (tomes_parus vaut {tp})")
+            if a.get("date_ajout") is not None:
+                erreur(f, f"{libelle} : tome à acheter avec une date_ajout (null attendu tant qu'il n'est ni acheté ni lu)")
         ean = a.get("ean")
         if ean is not None and not (isinstance(ean, str) and re.fullmatch(r"\d{10}|\d{13}", ean)):
             erreur(f, f"{libelle} : ean « {ean} » invalide (10 ou 13 chiffres, ou null)")
+        elif isinstance(ean, str):
+            if ean in eans:
+                erreur(f, f"{libelle} : ean {ean} déjà utilisé par l'album {eans[ean]}")
+            eans.setdefault(ean, f"{sid} T{tome}")
         # US-21 : date d'entrée dans ma vie de lecteur (première des deux : achat ou lecture),
         # à l'année, au mois ou au jour.
         date = a.get("date_ajout")
@@ -262,8 +337,10 @@ def verifier_reco(recos, series_par_id):
             continue
         rid = r.get("id")
         libelle = f"reco « {rid} »"
+        suivre(f, libelle)
+        verifier_champs(f, libelle, r, CHAMPS_RECO)
         verifier_id(f, rid, ids, libelle)
-        if rid in series_par_id:
+        if est_parmi(rid, series_par_id):
             erreur(f, f"{libelle} : déjà dans series.json (lue ou possédée), à retirer des recos")
         elif normaliser(r.get("titre")) in titres_series:
             erreur(f, f"{libelle} : même titre que la série « {titres_series[normaliser(r.get('titre'))]} » de series.json")
@@ -279,9 +356,9 @@ def verifier_reco(recos, series_par_id):
             erreur(f, f"{libelle} : justification (pourquoi) manquante")
         if not est_liste_d_urls(r.get("sources")):
             erreur(f, f"{libelle} : au moins une source est obligatoire, chacune en https://")
-        if r.get("statut_serie") not in STATUTS_RECO:
+        if not est_parmi(r.get("statut_serie"), STATUTS_RECO):
             erreur(f, f"{libelle} : statut_serie « {r.get('statut_serie')} » non autorisé")
-        if r.get("statut") not in STATUTS_AVIS_RECO:
+        if not est_parmi(r.get("statut"), STATUTS_AVIS_RECO):
             erreur(f, f"{libelle} : statut « {r.get('statut')} » non autorisé ({', '.join(sorted(STATUTS_AVIS_RECO))})")
         liees = r.get("series_liees")
         if not est_liste_de_textes(liees):
@@ -293,10 +370,13 @@ def verifier_reco(recos, series_par_id):
                 elif "regard" in series_par_id[sid]:
                     erreur(f, f"{libelle} : series_liees « {sid} » a un regard "
                               f"« {series_par_id[sid]['regard']} », elle ne peut pas justifier une reco")
+        # INC-01 : format vérifié avant fromisoformat, qui accepte aussi « 20261115 » en Python 3.11+.
         date = r.get("date_reco")
         try:
+            if not (isinstance(date, str) and FORMAT_DATE_JOUR.match(date)):
+                raise ValueError
             datetime.date.fromisoformat(date)
-        except (TypeError, ValueError):
+        except ValueError:
             erreur(f, f"{libelle} : date_reco « {date} » invalide (AAAA-MM-JJ)")
 
 
@@ -333,12 +413,62 @@ def verifier_couvertures(series_par_id, albums):
         for sid, url in manuelles.items():
             if generees.get(sid) != url:
                 erreur("couvertures.json", f"« {sid} » : surcharge manuelle non reprise (relancer scripts/couvertures.py)")
-    eans = {(a.get("serie_id"), a.get("ean")) for a in albums if isinstance(a, dict)}
+    eans = {(a.get("serie_id"), a.get("ean")) for a in albums
+            if isinstance(a, dict) and isinstance(a.get("serie_id"), str) and isinstance(a.get("ean"), str)}
     if isinstance(generees, dict):
         for sid, url in generees.items():
             m = re.fullmatch(r"https://covers\.openlibrary\.org/b/isbn/(\d{13})-M\.jpg", str(url))
             if m and (sid, m.group(1)) not in eans:
                 erreur("couvertures.json", f"« {sid} » : EAN {m.group(1)} ne correspond à aucun album de la série (relancer scripts/couvertures.py)")
+
+
+def charger_couvertures_tomes(f, series_par_id):
+    """US-33 : { serie_id: { "tome": URL https } }, généré ou manuel. Renvoie le contenu s'il est valide."""
+    chemin = DATA / f
+    if not chemin.exists():
+        return None
+    try:
+        contenu = json.loads(chemin.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        erreur(f, f"JSON invalide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}")
+        return None
+    if not isinstance(contenu, dict):
+        erreur(f, "le contenu doit être un objet { serie_id: { tome: url } }")
+        return None
+    for sid, tomes in contenu.items():
+        if sid not in series_par_id:
+            erreur(f, f"« {sid} » absent de series.json")
+        if not isinstance(tomes, dict):
+            erreur(f, f"« {sid} » : objet {{ tome: url }} attendu")
+            continue
+        tp = series_par_id.get(sid, {}).get("tomes_parus") if isinstance(series_par_id.get(sid), dict) else None
+        for tome, url in tomes.items():
+            if not re.fullmatch(r"[1-9]\d*", str(tome)):
+                erreur(f, f"« {sid} » : tome « {tome} » invalide (entier ≥ 1 en texte, ex. \"3\")")
+            elif est_entier(tp) and int(tome) > tp:
+                erreur(f, f"« {sid} » T{tome} : tome non paru (tomes_parus vaut {tp})")
+            if not isinstance(url, str) or not re.fullmatch(r"https://\S+", url):
+                erreur(f, f"« {sid} » T{tome} : URL « {url} » invalide (https:// attendu)")
+    return contenu
+
+
+def verifier_couvertures_tomes(series_par_id, albums):
+    """US-33 : couvertures par tome, surcharges manuelles reprises et EAN Open Library cohérents."""
+    manuelles = charger_couvertures_tomes("couvertures_tomes_manuelles.json", series_par_id) or {}
+    generees = charger_couvertures_tomes("couvertures_tomes.json", series_par_id)
+    if generees is None:
+        return
+    for sid, tomes in manuelles.items():
+        for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
+            if (generees.get(sid) or {}).get(tome) != url:
+                erreur("couvertures_tomes.json", f"« {sid} » T{tome} : surcharge manuelle non reprise (relancer scripts/couvertures.py)")
+    eans = {(a.get("serie_id"), str(a.get("tome")), a.get("ean")) for a in albums
+            if isinstance(a, dict) and isinstance(a.get("serie_id"), str) and isinstance(a.get("ean"), str)}
+    for sid, tomes in generees.items():
+        for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
+            m = re.fullmatch(r"https://covers\.openlibrary\.org/b/isbn/(\d{13})-M\.jpg", str(url))
+            if m and (sid, tome, m.group(1)) not in eans:
+                erreur("couvertures_tomes.json", f"« {sid} » T{tome} : EAN {m.group(1)} ne correspond pas à l'album (relancer scripts/couvertures.py)")
 
 
 # BUG-01 : chaque page référence css/style.css?v=N et js/app.js?v=N, avec le même N
@@ -407,6 +537,18 @@ def verifier_increment_version(reference, version):
                              f"n'a pas augmenté (v={v_ref} sur {reference}) : passer à v={v_ref + 1}")
 
 
+def proteger(fichier, verification, *args):
+    """INC-01 : une valeur de type inattendu non prévue par les contrôles ne doit pas finir en
+    trace Python. On signale le fichier et la dernière entrée examinée, et on continue."""
+    suivre(fichier, "")
+    try:
+        return verification(*args)
+    except (TypeError, AttributeError, KeyError, ValueError) as e:
+        ou = entree_courante["libelle"] if entree_courante["fichier"] == fichier and entree_courante["libelle"] else "contenu"
+        erreur(fichier, f"{ou} : valeur de type inattendu, vérification interrompue pour ce fichier ({type(e).__name__} : {e})")
+        return None
+
+
 def main():
     reference = None
     if "--comparer-a" in sys.argv:
@@ -419,13 +561,14 @@ def main():
     albums = charger("albums.json")
     recos = charger("reco.json")
 
-    series_par_id = verifier_series(series) if series is not None else {}
+    series_par_id = proteger("series.json", verifier_series, series) or {} if series is not None else {}
     if albums is not None and series is not None:
-        verifier_albums(albums, series_par_id)
+        proteger("albums.json", verifier_albums, albums, series_par_id)
     if recos is not None and series is not None:
-        verifier_reco(recos, series_par_id)
+        proteger("reco.json", verifier_reco, recos, series_par_id)
     if albums is not None and series is not None:
         verifier_couvertures(series_par_id, albums)
+        verifier_couvertures_tomes(series_par_id, albums)
     version = verifier_versions_statiques()
     verifier_service_worker(version)
     if reference:
