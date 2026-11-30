@@ -548,6 +548,9 @@ main.page-reco { padding-top: 20px; }
 /* Reco rejetée : grisée mais toujours lisible et filtrable. */
 .statut-rejete { opacity: .55; background: var(--bg); border-style: dashed; box-shadow: none; }
 .statut-rejete:hover, .statut-rejete:focus-within { opacity: .85; }
+/* BUG-03 : reco visée par un lien « reco.html#reco-<id> » (depuis « À acheter »). */
+.reco-card { scroll-margin-top: 16px; }
+.reco-ciblee { outline: 4px solid var(--jaune); outline-offset: 3px; }
 
 /* ---------- Page auteur (auteur.html, US-19) ---------- */
 main.page-auteur { padding-top: 8px; gap: 18px; }

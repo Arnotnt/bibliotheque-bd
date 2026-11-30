@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-11-30 — BUG-03 — Le lien d'une reco depuis « À acheter » amène bien sur la reco (ancre gardée et défilement après construction de la liste, reco mise en évidence) ; les réglages de l'accueil lus dans l'URL n'acceptent plus `constructor` ou `toString` (#112)
 - 2026-11-30 — INC-01 — Script de vérification plus strict : champs inconnus refusés (avec le champ connu le plus proche), séries au même titre et albums au même EAN signalés, types de `editeur`, `avis`, `categorie` et des titres d'album contrôlés, `date_reco` strictement au format AAAA-MM-JJ en local comme en CI, plus aucune trace Python sur une valeur de type inattendu (fichier et entrée nommés) ; testé sur 13 cas de données cassées (#111)
 - 2026-11-30 — US-33 — Couverture de chaque tome : page série en cartes comme l'accueil (4 par ligne, 3 sur téléphone, petites cases gardées au-delà de 12 tomes), fiches « À acheter » avec couverture, numéro, titre et EAN ; 23 tomes à acheter ajoutés à `albums.json` (`possede: false, lu: false`) avec EAN et titre ; `couvertures.py` génère `couvertures_tomes.json` (221 tomes, dont 10 manuelles) avec mémoire des EAN testés ; maquette validée (#110)
 - 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
