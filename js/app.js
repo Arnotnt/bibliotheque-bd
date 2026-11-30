@@ -82,12 +82,13 @@ function enregistrerServiceWorker() {
 }
 
 async function chargerDonnees() {
-  const [series, albums, couvertures] = await Promise.all([
+  const [series, albums, couvertures, couverturesTomes] = await Promise.all([
     chargerJSON('data/series.json'),
     chargerJSON('data/albums.json'),
-    chargerJSON('data/couvertures.json').catch(() => ({})) // facultatif : sans lui, visuels par défaut
+    chargerJSON('data/couvertures.json').catch(() => ({})), // facultatif : sans lui, visuels par défaut
+    chargerJSON('data/couvertures_tomes.json').catch(() => ({})) // US-33, facultatif : sans lui, numéros des tomes
   ]);
-  return { series, albums, couvertures };
+  return { series, albums, couvertures, couverturesTomes };
 }
 
 /**
@@ -134,14 +135,20 @@ function enrichir(serie, albumsDeLaSerie) {
   });
 }
 
-function enrichirTout({ series, albums, couvertures = {} }) {
+function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {} }) {
   const parSerie = new Map();
   for (const a of albums) {
     if (!parSerie.has(a.serie_id)) parSerie.set(a.serie_id, []);
     parSerie.get(a.serie_id).push(a);
   }
   return series
-    .map(s => Object.assign(enrichir(s, parSerie.get(s.id) || []), { couverture: couvertures[s.id] || null }))
+    .map(s => {
+      const e = Object.assign(enrichir(s, parSerie.get(s.id) || []), { couverture: couvertures[s.id] || null });
+      // US-33 : couverture de chaque tome ({ serie_id: { "tome": url } }), null si inconnue.
+      const parTome = (couverturesTomes && couverturesTomes[s.id]) || {};
+      e.tomes.forEach(t => { t.couverture = typeof parTome[t.tome] === 'string' ? parTome[t.tome] : null; });
+      return e;
+    })
     .sort((a, b) => collator.compare(normaliser(a.titre), normaliser(b.titre)));
 }
 
@@ -237,12 +244,14 @@ function badgesCarteHTML(s) {
   return html ? '<div class="card-badges">' + html + '</div>' : '';
 }
 
-function carteHTML(s) {
+/* Carte d'une série ; titre en h2 sous le titre de page, h3 dans une section titrée en h2 (US-34). */
+function carteHTML(s, niveau) {
+  const h = niveau === 'h3' ? 'h3' : 'h2';
   return '<li><a class="card" href="serie.html?id=' + encodeURIComponent(s.id) + '" title="' + esc(s.titre) + '">' +
     '<div class="cover"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' +
     imageCouvertureHTML(s) + noteBadgeHTML(s.note) + '</div>' +
     '<div class="card-body">' +
-    '<h2>' + esc(s.titre) + '</h2>' +
+    '<' + h + '>' + esc(s.titre) + '</' + h + '>' +
     '<p class="card-authors">' + esc(auteursCourts(s.auteurs)) + '</p>' +
     badgesCarteHTML(s) +
     '<div class="card-stats">' +
@@ -338,15 +347,21 @@ const TRIS = {
  * Séries retenues par les réglages de l'accueil, dans l'ordre demandé.
  * Recherche : titre + auteurs, sans accents ni casse.
  */
+/** Vrai si `cle` est une entrée propre de `table` : « constructor » ou « toString » venus de
+    l'URL ne sont pas des réglages (BUG-03). */
+function estCle(table, cle) {
+  return typeof cle === 'string' && Object.prototype.hasOwnProperty.call(table, cle);
+}
+
 function filtrerSeries(series, { filtre = 'tout', recherche = '', regard = 'toutes', suivies = false, tri = 'titre', genre = '' } = {}) {
-  const garder = FILTRES[filtre] || FILTRES.tout;
-  const garderRegard = FILTRES_REGARD[regard] || FILTRES_REGARD.toutes;
+  const garder = estCle(FILTRES, filtre) ? FILTRES[filtre] : FILTRES.tout;
+  const garderRegard = estCle(FILTRES_REGARD, regard) ? FILTRES_REGARD[regard] : FILTRES_REGARD.toutes;
   const mots = normaliser(recherche).split(/\s+/).filter(Boolean);
   return series
     .filter(s => garder(s) && garderRegard(s) && (!suivies || s.suivie === true) &&
       (!genre || (s.genres || []).includes(genre)) &&
       mots.every(m => s.texteRecherche.includes(m)))
-    .sort((TRIS[tri] || TRIS.titre).comparer);
+    .sort((estCle(TRIS, tri) ? TRIS[tri] : TRIS.titre).comparer);
 }
 
 function pageCollection(series) {
@@ -365,11 +380,11 @@ function pageCollection(series) {
 
   // État initial lu dans l'URL (?q=…&filtre=…&regard=…&suivies=1&tri=…) pour pouvoir partager une vue.
   const params = new URLSearchParams(location.search);
-  let filtre = FILTRES[params.get('filtre')] ? params.get('filtre') : 'tout';
+  let filtre = estCle(FILTRES, params.get('filtre')) ? params.get('filtre') : 'tout';
   let suivies = params.get('suivies') === '1';
   champ.value = params.get('q') || '';
-  choixRegard.value = FILTRES_REGARD[params.get('regard')] ? params.get('regard') : 'toutes';
-  choixTri.value = TRIS[params.get('tri')] ? params.get('tri') : 'titre';
+  choixRegard.value = estCle(FILTRES_REGARD, params.get('regard')) ? params.get('regard') : 'toutes';
+  choixTri.value = estCle(TRIS, params.get('tri')) ? params.get('tri') : 'titre';
 
   // Genres (US-17, US-23) : liste déroulante des seuls genres présents, avec leur nombre de séries.
   const nbParGenre = new Map();
@@ -407,7 +422,7 @@ function pageCollection(series) {
     liste.classList.toggle('mur', vue === 'couvertures');
     boutonSuivies.setAttribute('aria-pressed', String(suivies));
     reinit.hidden = reglagesParDefaut();
-    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ' · ' + (TRIS[choixTri.value] || TRIS.titre).libelle;
+    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ' · ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle;
     liste.innerHTML = resultats.map(carteHTML).join('');
     liste.hidden = resultats.length === 0;
     vide.hidden = resultats.length > 0;
@@ -457,7 +472,7 @@ const STATUTS_TOME = {
 
 const ICONE_MANQUANT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
 
-const LEGENDE_HTML = '<div class="legend boxed" aria-label="Légende des couleurs">' +
+const LEGENDE_HTML = '<div class="legend boxed" role="group" aria-label="Légende des couleurs">' +
   '<span><span class="swatch swatch-own" aria-hidden="true"></span>Possédé</span>' +
   '<span><span class="swatch swatch-read" aria-hidden="true"></span>Lu</span>' +
   '<span><span class="swatch swatch-toread" aria-hidden="true"></span>À lire</span>' +
@@ -483,17 +498,26 @@ function lignesDeTomes(tomes) {
   return lignes;
 }
 
+/* Couverture d'un tome (US-33) : l'image si elle est connue, posée sur la case numérotée
+   du statut ; si l'image manque ou ne se charge pas (hors ligne), la case reste visible. */
+function vignetteTomeHTML(t) {
+  return '<span class="vignette" aria-hidden="true"><span class="cell">' + t.tome + '</span>' +
+    (t.couverture ? '<img class="cover-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
+      esc(t.couverture) + '"><span class="pastille">' + t.tome + '</span>' : '') + '</span>';
+}
+
+/* Page série (US-33) : une carte par tome, comme les séries de l'accueil. */
 function ligneTomeHTML(l) {
   if (l.plage) {
     return '<li class="tome-row st-manquant">' +
-      '<span class="cell range" aria-hidden="true">' + l.de + '–' + l.a + '</span>' +
+      '<span class="vignette" aria-hidden="true"><span class="cell range">' + l.de + '–' + l.a + '</span></span>' +
       '<span class="tome-titre"><span class="num">T' + l.de + ' à T' + l.a + '</span> <strong>' + l.nombre + ' tomes</strong></span>' +
       '<span class="tome-tag">' + ICONE_MANQUANT + 'Manquants</span></li>';
   }
   const titre = l.album && l.album.titre;
   const date = l.album && l.album.date_ajout;
   return '<li class="tome-row st-' + l.statut + '">' +
-    '<span class="cell" aria-hidden="true">' + l.tome + '</span>' +
+    vignetteTomeHTML(l) +
     '<span class="tome-titre"><span class="num">T' + l.tome + '</span>' + (titre ? ' <strong>' + esc(titre) + '</strong>' : '') +
       (date ? '<span class="tome-date" title="Date d’ajout ou de lecture">' + dateAnnonce(date) + '</span>' : '') + '</span>' +
     '<span class="tome-tag">' + (l.statut === 'manquant' ? ICONE_MANQUANT : '') + STATUTS_TOME[l.statut] + '</span></li>';
@@ -528,6 +552,8 @@ function annoncesSerieHTML(s) {
   ).join('') + '</ul></div>';
 }
 
+const FRISE_MIN_TOMES = 12;
+
 function serieHTML(s) {
   const statut = s.statut ? s.statut.charAt(0).toUpperCase() + s.statut.slice(1) : '';
   const tags = (statut ? '<span class="tag tag-statut">' + esc(statut) + '</span>' : '') +
@@ -551,9 +577,10 @@ function serieHTML(s) {
     '</section>' +
     '<section class="serie-tomes" aria-labelledby="titre-tomes">' +
       '<div class="tomes-head"><h2 id="titre-tomes">Tomes</h2><span>' + s.parus + ' parus</span></div>' +
-      '<ul class="tomes-grid" aria-hidden="true">' +
+      // Résumé en petites cases, utile seulement pour les longues séries (US-33).
+      (s.parus > FRISE_MIN_TOMES ? '<ul class="tomes-grid" aria-hidden="true">' +
         s.tomes.map(t => '<li class="st-' + t.statut + '"><span class="cell">' + t.tome + '</span></li>').join('') +
-      '</ul>' +
+      '</ul>' : '') +
       '<ol class="tomes-list">' + lignesDeTomes(s.tomes).map(ligneTomeHTML).join('') + '</ol>' +
     '</section>' +
   '</div>' + LEGENDE_HTML;
@@ -834,7 +861,7 @@ function pageAuteur(series, recos) {
     '<div><h1 class="page-title">' + esc(nomAffiche) + '</h1><p class="count auteur-resume">' + resume.join(' · ') + '</p></div>' +
     (siennes.length
       ? '<section class="auteur-section" aria-labelledby="t-siennes"><h2 id="t-siennes">Dans ma collection</h2>' +
-        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(carteHTML).join('') + '</ul></section>'
+        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(s => carteHTML(s, 'h3')).join('') + '</ul></section>'
       : '') +
     (recosSiennes.length
       ? '<section class="auteur-section" aria-labelledby="t-recos"><h2 id="t-recos">À découvrir : recommandations</h2>' +
@@ -859,18 +886,27 @@ function tomesAAcheter(s) {
   return s.tomes.filter(t => t.statut === 'manquant' || t.statut === 'lnp');
 }
 
+/* Fiche d'un tome à acheter (US-33) : couverture, numéro, titre et EAN, à montrer au libraire. */
+function ficheTomeHTML(t) {
+  const titre = t.album && t.album.titre;
+  const ean = t.album && t.album.ean;
+  return '<li class="fiche st-' + t.statut + '">' + vignetteTomeHTML(t) +
+    '<span class="num">T' + t.tome + '</span>' +
+    (titre ? '<span class="titre">' + esc(titre) + '</span>' : '') +
+    (ean ? '<span class="ean" title="EAN"><span class="sr-only">EAN </span>' + esc(ean) + '</span>' : '') +
+    (t.statut === 'lnp' ? '<span class="deja-lu">déjà lu</span>' : '') + '</li>';
+}
+
 function envieHTML({ s, tomes }) {
   const nums = tomes.map(t => t.tome);
   const dejaLus = tomes.filter(t => t.statut === 'lnp').length;
-  const cases = tomes.map(t =>
-    '<li class="st-' + t.statut + '"><span class="cell" title="' + (t.statut === 'lnp' ? 'Tome ' + t.tome + ', déjà lu' : 'Tome ' + t.tome) + '">' + t.tome + '</span></li>').join('');
   return '<li class="envie">' +
     '<div class="mini-cover" aria-hidden="true"><span class="cover-initials">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s) + '</div>' +
     '<div><h3><a href="' + lienSerie(s) + '">' + esc(s.titre) + '</a></h3>' +
       '<p class="auteurs">' + esc(auteursCourts(s.auteurs)) + '</p></div>' +
     (s.note != null ? '<span class="note" aria-label="Note ' + s.note + ' sur 10">' + s.note + '/10</span>' : '<span></span>') +
     '<div class="tomes">' +
-      '<ul class="tomes-grid" aria-hidden="true">' + cases + '</ul>' +
+      '<ul class="fiches">' + tomes.map(ficheTomeHTML).join('') + '</ul>' +
       '<p class="detail">' + pluriel(nums.length, 'Tome', 'Tomes') + ' ' + plagesDeTomes(nums) +
         ' <span class="dispo">· ' + nums.length + ' ' + pluriel(nums.length, 'tome') + (dejaLus ? ', dont' : '') + '</span>' +
         (dejaLus ? ' <span class="lnp">' + dejaLus + ' déjà ' + pluriel(dejaLus, 'lu') + '</span>' : '') + '</p>' +
@@ -963,7 +999,7 @@ function initAchats() {
       if (o.box.checked) url.set(o.param, '1');
     });
     const visibles = [...document.querySelectorAll('.achats .groupe-envies')].filter(g => !g.closest('[hidden]'));
-    const nbTomes = visibles.reduce((n, g) => n + g.querySelectorAll('.tomes-grid li').length, 0);
+    const nbTomes = visibles.reduce((n, g) => n + g.querySelectorAll('.fiches > li, .tomes-grid > li').length, 0);
     const nbSeries = visibles.reduce((n, g) => n + g.querySelectorAll('.envie').length, 0);
     total.innerHTML = nbTomes + '<small>' + pluriel(nbTomes, 'tome') + ' · ' + nbSeries + ' ' + pluriel(nbSeries, 'série') + '</small>';
     history.replaceState(null, '', url.toString() ? '?' + url : location.pathname);
@@ -1022,6 +1058,9 @@ function pageReco(series, recos) {
 
   const params = new URLSearchParams(location.search);
   let filtre = STATUTS_RECO.includes(params.get('statut')) ? params.get('statut') : 'tout';
+  // BUG-03 : la liste est construite après le chargement, donc le navigateur ne trouve pas
+  // l'ancre « #reco-<id> » (lien depuis « À acheter ») : on la garde et on y va nous-mêmes.
+  let ancre = location.hash;
 
   function afficher() {
     const resultats = filtre === 'tout' ? triees : triees.filter(r => r.statut === filtre);
@@ -1033,11 +1072,23 @@ function pageReco(series, recos) {
       : '<li class="message"><p>Aucune recommandation avec ce statut.</p></li>';
     const p = new URLSearchParams();
     if (filtre !== 'tout') p.set('statut', filtre);
-    history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+    history.replaceState(null, '', (p.toString() ? '?' + p : location.pathname) + ancre);
   }
 
-  puces.forEach(b => b.addEventListener('click', () => { filtre = b.dataset.filtre; afficher(); }));
+  puces.forEach(b => b.addEventListener('click', () => { filtre = b.dataset.filtre; ancre = ''; afficher(); }));
   afficher();
+  allerALaReco(ancre);
+}
+
+/** Fait défiler jusqu'à la reco visée par l'ancre « #reco-<id> », si elle est affichée. */
+function allerALaReco(ancre) {
+  if (!ancre || !ancre.startsWith('#reco-')) return;
+  let id;
+  try { id = decodeURIComponent(ancre.slice(1)); } catch (e) { return; }
+  const cible = document.getElementById(id);
+  if (!cible) return;
+  cible.scrollIntoView({ block: 'start' });
+  cible.classList.add('reco-ciblee');
 }
 
 /* ---------- Page : bilan de l'année (bilan.html?annee=AAAA, US-21) ---------- */
@@ -1123,7 +1174,7 @@ function bilanHTML(b) {
     (b.meilleures.length ? '<span class="pile-total bilan-note">' + b.meilleures[0].s.note + '/10</span>' : '') + '</div>' +
     listeSeriesBilanHTML(b.meilleures, 'Aucune série notée parmi celles lues cette année.') + '</section>';
   const mur = '<section class="auteur-section" aria-labelledby="t-mur-annee"><h2 id="t-mur-annee">Les séries de ' + b.annee + '</h2>' +
-    '<ul class="series-grid mur">' + b.seriesLues.map(x => carteHTML(x.s)).join('') + '</ul></section>';
+    '<ul class="series-grid mur">' + b.seriesLues.map(x => carteHTML(x.s, 'h3')).join('') + '</ul></section>';
   return kpis +
     '<div class="panels">' + panneauGenres + panneauNotes +
       '<section class="panel" aria-labelledby="t-commencees"><div class="panel-head"><div><h2 id="t-commencees">Commencées</h2><p>Première lecture de la série dans l’année</p></div></div>' +
@@ -1170,7 +1221,7 @@ function pageBilan(series) {
 async function demarrer() {
   initTheme();
   // Sur mobile, la navigation défile horizontalement : on garde l'onglet courant visible.
-  const courant = document.querySelector('.main-nav [aria-current="page"]');
+  const courant = document.querySelector('.main-nav [aria-current]');
   if (courant) courant.parentElement.scrollLeft = courant.offsetLeft - courant.parentElement.offsetLeft - 16;
   const page = document.body.dataset.page;
   const contenu = document.querySelector('main');
