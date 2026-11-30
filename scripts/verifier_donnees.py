@@ -387,7 +387,8 @@ def verifier_couvertures_tomes(series_par_id, albums):
         for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
             if (generees.get(sid) or {}).get(tome) != url:
                 erreur("couvertures_tomes.json", f"« {sid} » T{tome} : surcharge manuelle non reprise (relancer scripts/couvertures.py)")
-    eans = {(a.get("serie_id"), str(a.get("tome")), a.get("ean")) for a in albums if isinstance(a, dict)}
+    eans = {(a.get("serie_id"), str(a.get("tome")), a.get("ean")) for a in albums
+            if isinstance(a, dict) and isinstance(a.get("serie_id"), str) and isinstance(a.get("ean"), str)}
     for sid, tomes in generees.items():
         for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
             m = re.fullmatch(r"https://covers\.openlibrary\.org/b/isbn/(\d{13})-M\.jpg", str(url))
