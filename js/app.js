@@ -515,6 +515,8 @@ function compteursHTML(s) {
   if (s.alire) html += '<span class="c-toread"><strong>' + s.alire + '</strong> à lire</span>';
   if (s.lnp) html += '<span class="c-lnp"><strong>' + s.lnp + '</strong> ' + pluriel(s.lnp, 'lu, non possédé', 'lus, non possédés') + '</span>';
   if (s.manquants) html += '<span class="c-miss"><strong>' + s.manquants + '</strong> ' + pluriel(s.manquants, 'manquant') + '</span>';
+  // US-32 : série retirée de la liste « À acheter » ; ses manquants restent affichés.
+  if (s.achat_arrete && (s.manquants || s.lnp)) html += '<span class="c-arret">Je n’achète plus cette série</span>';
   return '<div class="serie-counts">' + html + '</div>';
 }
 
@@ -916,7 +918,8 @@ function achatsHTML(series, recos) {
     .sort((a, b) => TRIS.note.comparer(a.s, b.s));
   // Les séries jeunesse, hors goût et non suivi ne sont jamais proposées (validé par le PO, #50),
   // ni celles dont je ne possède aucun album, même lues ailleurs (US-24, #65) : elles sont dans « À lire ».
-  const collectionnee = s => s.possedes > 0;
+  // Ni celles que j'ai décidé de ne plus acheter (US-32, champ `achat_arrete`).
+  const collectionnee = s => s.possedes > 0 && s.achat_arrete !== true;
   const gouts = aAcheter(s => !s.regard && collectionnee(s));
   const classiques = aAcheter(s => s.regard === 'classique' && collectionnee(s));
   const interesse = recos.filter(r => r.statut === 'intéressé' && r.tomes_parus > 0)

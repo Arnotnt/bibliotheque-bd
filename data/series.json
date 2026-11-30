@@ -404,7 +404,8 @@
     "suivie": false,
     "note": 9,
     "avis": "Classique incontournable.",
-    "regard": "classique"
+    "regard": "classique",
+    "achat_arrete": true
   },
   {
     "id": "goldorak",
@@ -1228,7 +1229,8 @@
     "suivie": false,
     "note": 8,
     "avis": "Classique - vieux, suivi arrêté.",
-    "regard": "classique"
+    "regard": "classique",
+    "achat_arrete": true
   },
   {
     "id": "tintin",
@@ -1246,7 +1248,8 @@
     "suivie": false,
     "note": 9,
     "avis": "Classique incontournable.",
-    "regard": "classique"
+    "regard": "classique",
+    "achat_arrete": true
   },
   {
     "id": "tyler-cross",
