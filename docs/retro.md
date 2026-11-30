@@ -2,6 +2,15 @@
 
 Une section par fin de sprint, la plus récente en haut.
 
+## Sprint 8 — 2026-11-30
+Sprint Goal : « Ma famille reconnaît en librairie les tomes à m'offrir, et le site est propre sous le capot » — atteint, avec une réserve : 3 EAN de tomes à acheter reposent sur une seule source (Lanfeust T10, Scorpion T15, Astérix T10)
+Vélocité : 13 pts livrés sur 13 engagés (US-33, INC-01, BUG-03, US-34, OPT-07 ; PR #110 à #114), développées et fusionnées par Claude le jour même, à la demande du PO
+Démo : https://arnotnt.github.io/bibliotheque-bd/stats.html (« À acheter » : couverture, titre et EAN de chaque tome, 27 avec les classiques), https://arnotnt.github.io/bibliotheque-bd/serie.html?id=undertaker (tomes en cartes)
+
+- **Garder** : la maquette avant le code, itérée sur le retour du PO (tomes en cartes comme l'accueil) ; et la preuve par comparaison avec `main` (13 cas de données cassées, contrastes mesurés avant et après, styles calculés identiques après le ménage).
+- **Arrêter** : ouvrir cinq PR en parallèle qui montent toutes `?v=N` et écrivent la même ligne du journal : quatre fusions de `main` et un N passé de 17 à 20, comme déjà noté aux sprints 2 et 3.
+- **Essayer** : ne monter `?v=N` et n'écrire la ligne du journal qu'au moment de fusionner (dernier commit de la PR, quand elle passe en tête de file), et ouvrir au plus une PR à la fois sur `css/style.css` et `js/app.js`.
+
 ## Sprint 7 — 2026-11-17
 Sprint Goal : « Mon site me suit en librairie, connaît mes lectures, et la veille tourne seule » — atteint, avec deux réserves : protection de `main` (OPT-04) en attente de décision du PO, installation sur iPhone à vérifier par le PO
 Vélocité : 22 pts livrés sur 24 engagés (BUG-02, US-21, DATA-04, US-28, US-29, US-30 ; OPT-04 livrée sauf la protection de `main`), PR #87 à #93, développées et fusionnées par Claude en une nuit à la demande du PO
