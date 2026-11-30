@@ -201,6 +201,9 @@ def verifier_series(series):
         # US-26 : coup de cœur donné au cas par cas par Arnaud ; champ absent sinon, jamais false.
         if "coup_de_coeur" in s and s["coup_de_coeur"] is not True:
             erreur(f, f"{libelle} : coup_de_coeur doit valoir true, ou champ absent")
+        # US-32 : série retirée de la liste « À acheter » ; champ absent sinon, jamais false.
+        if "achat_arrete" in s and s["achat_arrete"] is not True:
+            erreur(f, f"{libelle} : achat_arrete doit valoir true, ou champ absent")
         if "a_paraitre" in s:
             verifier_a_paraitre(f, libelle, s)
         if s.get("suivie") is True and s.get("statut") != "en cours":

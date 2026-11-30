@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
 - 2026-11-29 — OPT-06 — Claude fusionne lui-même la PR d'un ajout de lecture (skill `ajout-bd`) si elle ne touche que `data/` et que l'Action `verifier` est passée ; `CLAUDE.md` et la skill mis à jour (#101)
 - 2026-11-18 — OPT-05 — La veille mensuelle n'écrit plus dans `docs/JOURNAL.md` (son compte rendu `docs/veille/AAAA-MM.md` en tient lieu) : sa PR n'entre plus en conflit avec les autres ; `CLAUDE.md` et prompt de la routine mis à jour (#98)
 - 2026-11-18 — OPT-04 — Protection de `main` activée sur décision du PO : Action `verifier` requise avant fusion, ni force-push ni suppression, administrateurs non bloqués (#96)

@@ -351,6 +351,7 @@ main.page-serie { padding-top: 8px; }
 .serie-counts .c-read { color: var(--read); }
 .serie-counts .c-toread { color: var(--toreadtxt); }
 .serie-counts .c-lnp { color: var(--read); background: var(--readtint); border: 1.5px solid var(--read); }
+.serie-counts .c-arret { color: var(--ink2); font-style: italic; }
 .serie-counts .c-miss { color: var(--miss); background: var(--misstint); border: 1.5px dashed var(--miss); }
 
 .tomes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
