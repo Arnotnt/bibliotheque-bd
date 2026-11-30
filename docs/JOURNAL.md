@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-11-30 — US-32 — Champ `achat_arrete` : une série peut sortir de la liste « À acheter » (ses manquants restent sur sa page) ; appliqué à Gaston Lagaffe, Tintin et Tanguy et Laverdure (#103)
 - 2026-11-18 — OPT-05 — La veille mensuelle n'écrit plus dans `docs/JOURNAL.md` (son compte rendu `docs/veille/AAAA-MM.md` en tient lieu) : sa PR n'entre plus en conflit avec les autres ; `CLAUDE.md` et prompt de la routine mis à jour (#98)
 - 2026-11-18 — OPT-04 — Protection de `main` activée sur décision du PO : Action `verifier` requise avant fusion, ni force-push ni suppression, administrateurs non bloqués (#96)
 - 2026-11-17 — Veille mensuelle 2026-11 — Le Scorpion T15 paru (14 → 15), 3 recos ajoutées (Asgard, Orbital, Les Maîtres inquisiteurs), compte rendu `docs/veille/2026-11.md` (#95)
