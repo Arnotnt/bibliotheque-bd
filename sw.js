@@ -7,16 +7,16 @@
    VERSION doit valoir le N de ?v=N des pages : scripts/verifier_donnees.py le contrôle. */
 'use strict';
 
-const VERSION = 17;
+const VERSION = 18;
 const CACHE_SITE = 'bd-site-v' + VERSION;
 const CACHE_DONNEES = 'bd-donnees';
 const CACHE_IMAGES = 'bd-images';
-const MAX_IMAGES = 200;
+const MAX_IMAGES = 400; // couvertures des séries et des tomes (US-33)
 
 const PAGES = ['index.html', 'serie.html', 'stats.html', 'bilan.html', 'reco.html', 'auteur.html'];
 const FICHIERS = ['./', ...PAGES, 'css/style.css?v=' + VERSION, 'js/app.js?v=' + VERSION, 'manifest.webmanifest',
   'img/icone.svg', 'img/icone-192.png', 'img/icone-512.png', 'img/apple-touch-icon.png'];
-const DONNEES = ['data/series.json', 'data/albums.json', 'data/reco.json', 'data/couvertures.json'];
+const DONNEES = ['data/series.json', 'data/albums.json', 'data/reco.json', 'data/couvertures.json', 'data/couvertures_tomes.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

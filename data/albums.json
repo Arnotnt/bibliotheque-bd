@@ -73,6 +73,15 @@
   },
   {
     "serie_id": "asterix",
+    "tome": 2,
+    "titre": "La serpe d'or",
+    "ean": "9782012101340",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
     "tome": 3,
     "titre": "Astérix et les Goths",
     "ean": "9782012101357",
@@ -127,6 +136,33 @@
   },
   {
     "serie_id": "asterix",
+    "tome": 9,
+    "titre": "Astérix et les Normands",
+    "ean": "9782012101418",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 10,
+    "titre": "Astérix légionnaire",
+    "ean": "9782012101425",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 11,
+    "titre": "Le bouclier arverne",
+    "ean": "9782012101432",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
     "tome": 12,
     "titre": "Astérix aux jeux olympiques",
     "ean": "9782012101449",
@@ -145,12 +181,30 @@
   },
   {
     "serie_id": "asterix",
+    "tome": 14,
+    "titre": "Astérix en Hispanie",
+    "ean": "9782012101463",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
     "tome": 15,
     "titre": "La zizanie",
     "ean": "9782012101470",
     "possede": true,
     "lu": true,
     "date_ajout": "2023-10-30"
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 16,
+    "titre": "Astérix chez les Helvètes",
+    "ean": "9782012101487",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "asterix",
@@ -163,12 +217,39 @@
   },
   {
     "serie_id": "asterix",
+    "tome": 18,
+    "titre": "Les lauriers de César",
+    "ean": "9782012101500",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 19,
+    "titre": "Le devin",
+    "ean": "9782012101517",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
     "tome": 20,
     "titre": "Astérix en Corse",
     "ean": "9782012101524",
     "possede": true,
     "lu": true,
     "date_ajout": "1990"
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 21,
+    "titre": "Le cadeau de César",
+    "ean": "9782012101531",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "asterix",
@@ -187,6 +268,33 @@
     "possede": true,
     "lu": true,
     "date_ajout": "1990"
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 24,
+    "titre": "Astérix chez les Belges",
+    "ean": "9782012101562",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 25,
+    "titre": "Le grand fossé",
+    "ean": "9782864970002",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 26,
+    "titre": "L'odyssée d'Astérix",
+    "ean": "9782864973324",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "asterix",
@@ -226,12 +334,48 @@
   },
   {
     "serie_id": "asterix",
+    "tome": 31,
+    "titre": "Astérix et Latraviata",
+    "ean": "9782864971436",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 32,
+    "titre": "Astérix et la rentrée gauloise",
+    "ean": "9782864971535",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
     "tome": 33,
     "titre": "Le ciel lui tombe sur la tête",
     "ean": "9782864971702",
     "possede": true,
     "lu": true,
     "date_ajout": "2005"
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 34,
+    "titre": "L'anniversaire d'Astérix et Obélix - Le livre d'or",
+    "ean": "9782864972303",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "asterix",
+    "tome": 35,
+    "titre": "Astérix chez les Pictes",
+    "ean": "9782864972662",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "asterix",
@@ -747,6 +891,15 @@
     "date_ajout": "2025-12-31"
   },
   {
+    "serie_id": "dans-la-tete-de-sherlock-holmes",
+    "tome": 3,
+    "titre": "Le Cauchemar du Loch Leathan (1/2)",
+    "ean": "9791033518044",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
     "serie_id": "dead-train",
     "tome": 1,
     "titre": "La prophétie de la Vierge Noire",
@@ -997,6 +1150,15 @@
     "possede": true,
     "lu": true,
     "date_ajout": "2025-05-06"
+  },
+  {
+    "serie_id": "islander",
+    "tome": 2,
+    "titre": "L'Alliance",
+    "ean": "9782344070383",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "iznogoud",
@@ -1330,6 +1492,15 @@
     "possede": true,
     "lu": true,
     "date_ajout": "2026-03-07"
+  },
+  {
+    "serie_id": "lanfeust-de-troy",
+    "tome": 10,
+    "titre": "Le Dragon d'Outretemps",
+    "ean": "9782302099531",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "lanfeust-des-etoiles",
@@ -1681,6 +1852,24 @@
     "possede": true,
     "lu": true,
     "date_ajout": "2020-12-25"
+  },
+  {
+    "serie_id": "le-scorpion",
+    "tome": 14,
+    "titre": "La Tombe d'un dieu",
+    "ean": "9782505089414",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "le-scorpion",
+    "tome": 15,
+    "titre": "Le Secret du Scorpion",
+    "ean": "9782505119975",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "le-scorpion-le-proces-scorpion",
@@ -2748,7 +2937,7 @@
     "serie_id": "undertaker",
     "tome": 1,
     "titre": "Le Mangeur d'or",
-    "ean": null,
+    "ean": "9782505061373",
     "possede": false,
     "lu": true,
     "date_ajout": "2026-11-14"
@@ -2757,7 +2946,7 @@
     "serie_id": "undertaker",
     "tome": 2,
     "titre": "La Danse des vautours",
-    "ean": null,
+    "ean": "9782505063544",
     "possede": false,
     "lu": true,
     "date_ajout": "2026-11-14"
@@ -2766,7 +2955,7 @@
     "serie_id": "undertaker",
     "tome": 3,
     "titre": "L'Ogre de Sutter Camp",
-    "ean": null,
+    "ean": "9782505065388",
     "possede": false,
     "lu": true,
     "date_ajout": "2026-11-14"
@@ -2797,6 +2986,24 @@
     "possede": true,
     "lu": false,
     "date_ajout": "2026-11-15"
+  },
+  {
+    "serie_id": "undertaker",
+    "tome": 7,
+    "titre": "Mister Prairie",
+    "ean": "9782505119753",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "undertaker",
+    "tome": 8,
+    "titre": "Le Monde selon Oz",
+    "ean": "9782505127451",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "xiii",

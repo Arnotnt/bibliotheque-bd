@@ -18,7 +18,7 @@ Les règles de données sont dans `CLAUDE.md` (Modèle de données) ; cette skil
   - `suivie: false`, `note: null`, `avis: null` par défaut (sauf indication d'Arnaud).
 
 ## 2. Albums
-- Un objet par tome dans `data/albums.json`, ou mise à jour s'il existe déjà.
+- Un objet par tome dans `data/albums.json`, ou mise à jour s'il existe déjà. Un **tome à acheter** (`possede: false, lu: false`, US-33) existe souvent déjà, avec son EAN et son titre : le mettre à jour (`possede`, `lu`, `date_ajout` du jour) au lieu d'en créer un.
 - `possede` / `lu` d'après la demande (« chez un ami » → `possede: false, lu: true`).
 - `date_ajout` (US-21) : date d'entrée dans ma vie de lecteur, la **première** des deux dates, achat ou lecture. Date du jour pour un nouvel album (ou la date donnée par Arnaud, au format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`) ; ne pas la changer sur un album existant (lu chez un ami puis acheté, ou acheté puis lu).
 - `titre` : titre de l'album (pas celui de la série), `null` seulement pour un one-shot sans sous-titre.
@@ -44,7 +44,8 @@ Sources, dans cet ordre :
    - Vérifier que l'URL répond `200 image/…` (`curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}" <url>`).
    - L'ajouter dans `data/couvertures_manuelles.json` (clés triées), puis relancer `python3 scripts/couvertures.py`.
    - Jamais de scraping de la Fnac ni de Google Books (US-15).
-3. Lister dans le commit les couvertures choisies par Claude, pour qu'Arnaud puisse les corriger.
+3. Couverture d'un tome (US-33) : le script la trouve via l'EAN. Pour un tome **à acheter** sans image sur Open Library, en ajouter une de la même façon dans `data/couvertures_tomes_manuelles.json` (`{ serie_id: { "tome": url } }`), puis relancer le script.
+4. Lister dans le commit les couvertures choisies par Claude, pour qu'Arnaud puisse les corriger.
 
 ## 5. Note et avis (si Arnaud en donne)
 - `note` : entier de 0 à 10, au sens de DATA-03 (« dans son genre »).
