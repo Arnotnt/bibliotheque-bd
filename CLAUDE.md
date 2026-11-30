@@ -125,6 +125,8 @@ docs/JOURNAL.md  docs/retro.md  docs/mockups/
   ```
   `tome` > `tomes_parus` ; `titre` ou `null` ; `date` au format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`, ou `null` si inconnue ; `a_verifier` : `true` si la date vient d'une seule source ou d'une précommande ; au moins une source. Champ absent quand rien n'est annoncé (pas de liste vide).
 - `genres` (règle DATA-02, 2026-11-14) : de 1 à 3 genres, du plus au moins marquant, choisis dans cette liste fermée : `aventure`, `fantasy`, `science-fiction`, `polar`, `thriller`, `historique`, `western`, `humour`, `jeunesse`, `espionnage`, `fantastique`, `animalier`, `guerre`, `aviation`, `shōnen`, `sport`, `documentaire`. Ajouter un genre demande l'accord du PO et la mise à jour de `GENRES` dans `scripts/verifier_donnees.py`.
+- `categorie` : `BD`, `Manga` ou `Comics` (informatif, non lu par le site). `editeur` et `avis` : texte ou `null`.
+- **Champs connus** (INC-01, 2026-11-30) : le script de vérification refuse tout champ absent du modèle de données (`coup_de_cœur` au lieu de `coup_de_coeur`, `regards`…), dans `series.json`, `albums.json`, `reco.json` et `a_paraitre`, et signale les séries au même titre sous deux `id` et les albums au même EAN. Ajouter un champ au modèle = l'ajouter ici et dans `CHAMPS_…` de `scripts/verifier_donnees.py`.
 
 `data/albums.json`
 ```json
