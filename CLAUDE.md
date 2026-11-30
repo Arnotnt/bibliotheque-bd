@@ -76,7 +76,10 @@ data/albums.json    une entrée par album
 data/reco.json      recommandations issues des veilles
 data/couvertures.json  URL de la couverture de chaque série, généré
 data/couvertures_manuelles.json  couvertures choisies à la main, prioritaires
-scripts/couvertures.py     fusionne surcharges manuelles et Open Library → data/couvertures.json
+data/couvertures_tomes.json  URL de la couverture de chaque tome (US-33), généré
+data/couvertures_tomes_manuelles.json  couvertures de tomes choisies à la main, prioritaires
+data/couvertures_tomes_absentes.json  EAN testés sans image sur Open Library (mémoire du script)
+scripts/couvertures.py     surcharges manuelles + Open Library → couvertures des séries et des tomes
 scripts/import_bubble.py   import unique de l'export Bubble (CSV)
 scripts/setup_github.sh    création des labels, milestones et issues du Sprint 0
 scripts/verifier_donnees.py  vérification de data/*.json (format, doublons, cohérence) et des ?v=N des pages
@@ -138,8 +141,9 @@ docs/JOURNAL.md  docs/retro.md  docs/mockups/
 }
 ```
 - Lu sans être acheté : `possede: false, lu: true`.
+- **Tome à acheter** (US-33, 2026-11-30) : `possede: false, lu: false, date_ajout: null`, gardé pour son EAN, son titre et sa couverture (liste « À acheter »). Tome forcément paru (≤ `tomes_parus`, contrôlé par le script). Quand je l'achète ou le lis, on met à jour cette entrée (`possede` / `lu`, `date_ajout`) au lieu d'en créer une.
 - `date_ajout` (US-21, 2026-11-17) : date d'entrée dans ma vie de lecteur, la **première** des deux dates, achat ou lecture (je lis en gros quand j'achète : pas de champ `date_lecture` séparé). Format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`, ou `null` si inconnue ; jamais dans le futur. On ne la change pas quand un album lu ailleurs est acheté, ni quand un album acheté est lu. Sert au bilan de l'année (`bilan.html`) : un album lu compte dans l'année de sa date.
-- Les manquants ne sont pas stockés : ce sont les tomes de 1 à `tomes_parus` absents de `albums.json` ou avec `possede: false`.
+- Les manquants ne sont pas tous stockés : ce sont les tomes de 1 à `tomes_parus` absents de `albums.json` ou avec `possede: false` (tomes à acheter compris).
 
 `data/couvertures.json` (US-12, US-15) : `{ "blacksad": "https://covers.openlibrary.org/b/isbn/9782205049657-M.jpg", … }`, généré par `python3 scripts/couvertures.py`, jamais édité à la main. Le site affiche l'URL telle quelle ; aucune image n'est stockée dans le repo.
 - Sources, par ordre de priorité :
@@ -147,6 +151,8 @@ docs/JOURNAL.md  docs/retro.md  docs/mockups/
   2. Open Library : le premier album (par numéro de tome) dont l'EAN a une image ([API Covers](https://openlibrary.org/dev/docs/api/covers)).
 - Écartés (US-15) : scraping de la Fnac (interdit par ses conditions, anti-robots) et Google Books (clé d'API et attribution Google obligatoires).
 - Série absente du fichier = visuel par défaut (initiales). 65 séries sur 65 au 2026-11-15 (38 Open Library, 27 manuelles).
+- **Couverture de chaque tome** (US-33) : `data/couvertures_tomes.json` (`{ "undertaker": { "4": "https://…" } }`, clé = numéro du tome en texte), généré par le même script, jamais édité à la main. Sources : `data/couvertures_tomes_manuelles.json` (même format, édité à la main, prioritaire), puis Open Library par l'EAN de l'album. La couverture de série Open Library est celle du premier tome qui en a une. Sans image (ou hors ligne), le site affiche le numéro du tome sur la couleur de son statut. Pour les tomes à acheter sans image sur Open Library, Claude ajoute lui-même une couverture manuelle (fiche éditeur ou libraire), décision du PO du 2026-11-30.
+- Le script ne redemande pas un EAN déjà trouvé, ni un EAN sans image testé il y a moins de 90 jours (`data/couvertures_tomes_absentes.json`, `--reessayer` pour forcer). Une requête toutes les 3,2 s : un premier lancement sur ~360 EAN prend une vingtaine de minutes, les suivants quelques secondes.
 - Une image liée sur un site d'éditeur peut disparaître : le site réaffiche alors les initiales. Il suffit de remplacer l'URL dans `couvertures_manuelles.json` et de relancer le script.
 - Open Library limite les requêtes par ISBN (environ 100 toutes les 5 minutes par adresse IP) : ne pas relancer le script en boucle.
 

@@ -82,12 +82,13 @@ function enregistrerServiceWorker() {
 }
 
 async function chargerDonnees() {
-  const [series, albums, couvertures] = await Promise.all([
+  const [series, albums, couvertures, couverturesTomes] = await Promise.all([
     chargerJSON('data/series.json'),
     chargerJSON('data/albums.json'),
-    chargerJSON('data/couvertures.json').catch(() => ({})) // facultatif : sans lui, visuels par défaut
+    chargerJSON('data/couvertures.json').catch(() => ({})), // facultatif : sans lui, visuels par défaut
+    chargerJSON('data/couvertures_tomes.json').catch(() => ({})) // US-33, facultatif : sans lui, numéros des tomes
   ]);
-  return { series, albums, couvertures };
+  return { series, albums, couvertures, couverturesTomes };
 }
 
 /**
@@ -134,14 +135,20 @@ function enrichir(serie, albumsDeLaSerie) {
   });
 }
 
-function enrichirTout({ series, albums, couvertures = {} }) {
+function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {} }) {
   const parSerie = new Map();
   for (const a of albums) {
     if (!parSerie.has(a.serie_id)) parSerie.set(a.serie_id, []);
     parSerie.get(a.serie_id).push(a);
   }
   return series
-    .map(s => Object.assign(enrichir(s, parSerie.get(s.id) || []), { couverture: couvertures[s.id] || null }))
+    .map(s => {
+      const e = Object.assign(enrichir(s, parSerie.get(s.id) || []), { couverture: couvertures[s.id] || null });
+      // US-33 : couverture de chaque tome ({ serie_id: { "tome": url } }), null si inconnue.
+      const parTome = (couverturesTomes && couverturesTomes[s.id]) || {};
+      e.tomes.forEach(t => { t.couverture = typeof parTome[t.tome] === 'string' ? parTome[t.tome] : null; });
+      return e;
+    })
     .sort((a, b) => collator.compare(normaliser(a.titre), normaliser(b.titre)));
 }
 
@@ -483,17 +490,26 @@ function lignesDeTomes(tomes) {
   return lignes;
 }
 
+/* Couverture d'un tome (US-33) : l'image si elle est connue, posée sur la case numérotée
+   du statut ; si l'image manque ou ne se charge pas (hors ligne), la case reste visible. */
+function vignetteTomeHTML(t) {
+  return '<span class="vignette" aria-hidden="true"><span class="cell">' + t.tome + '</span>' +
+    (t.couverture ? '<img class="cover-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
+      esc(t.couverture) + '"><span class="pastille">' + t.tome + '</span>' : '') + '</span>';
+}
+
+/* Page série (US-33) : une carte par tome, comme les séries de l'accueil. */
 function ligneTomeHTML(l) {
   if (l.plage) {
     return '<li class="tome-row st-manquant">' +
-      '<span class="cell range" aria-hidden="true">' + l.de + '–' + l.a + '</span>' +
+      '<span class="vignette" aria-hidden="true"><span class="cell range">' + l.de + '–' + l.a + '</span></span>' +
       '<span class="tome-titre"><span class="num">T' + l.de + ' à T' + l.a + '</span> <strong>' + l.nombre + ' tomes</strong></span>' +
       '<span class="tome-tag">' + ICONE_MANQUANT + 'Manquants</span></li>';
   }
   const titre = l.album && l.album.titre;
   const date = l.album && l.album.date_ajout;
   return '<li class="tome-row st-' + l.statut + '">' +
-    '<span class="cell" aria-hidden="true">' + l.tome + '</span>' +
+    vignetteTomeHTML(l) +
     '<span class="tome-titre"><span class="num">T' + l.tome + '</span>' + (titre ? ' <strong>' + esc(titre) + '</strong>' : '') +
       (date ? '<span class="tome-date" title="Date d’ajout ou de lecture">' + dateAnnonce(date) + '</span>' : '') + '</span>' +
     '<span class="tome-tag">' + (l.statut === 'manquant' ? ICONE_MANQUANT : '') + STATUTS_TOME[l.statut] + '</span></li>';
@@ -528,6 +544,8 @@ function annoncesSerieHTML(s) {
   ).join('') + '</ul></div>';
 }
 
+const FRISE_MIN_TOMES = 12;
+
 function serieHTML(s) {
   const statut = s.statut ? s.statut.charAt(0).toUpperCase() + s.statut.slice(1) : '';
   const tags = (statut ? '<span class="tag tag-statut">' + esc(statut) + '</span>' : '') +
@@ -551,9 +569,10 @@ function serieHTML(s) {
     '</section>' +
     '<section class="serie-tomes" aria-labelledby="titre-tomes">' +
       '<div class="tomes-head"><h2 id="titre-tomes">Tomes</h2><span>' + s.parus + ' parus</span></div>' +
-      '<ul class="tomes-grid" aria-hidden="true">' +
+      // Résumé en petites cases, utile seulement pour les longues séries (US-33).
+      (s.parus > FRISE_MIN_TOMES ? '<ul class="tomes-grid" aria-hidden="true">' +
         s.tomes.map(t => '<li class="st-' + t.statut + '"><span class="cell">' + t.tome + '</span></li>').join('') +
-      '</ul>' +
+      '</ul>' : '') +
       '<ol class="tomes-list">' + lignesDeTomes(s.tomes).map(ligneTomeHTML).join('') + '</ol>' +
     '</section>' +
   '</div>' + LEGENDE_HTML;
@@ -859,18 +878,27 @@ function tomesAAcheter(s) {
   return s.tomes.filter(t => t.statut === 'manquant' || t.statut === 'lnp');
 }
 
+/* Fiche d'un tome à acheter (US-33) : couverture, numéro, titre et EAN, à montrer au libraire. */
+function ficheTomeHTML(t) {
+  const titre = t.album && t.album.titre;
+  const ean = t.album && t.album.ean;
+  return '<li class="fiche st-' + t.statut + '">' + vignetteTomeHTML(t) +
+    '<span class="num">T' + t.tome + '</span>' +
+    (titre ? '<span class="titre">' + esc(titre) + '</span>' : '') +
+    (ean ? '<span class="ean" title="EAN"><span class="sr-only">EAN </span>' + esc(ean) + '</span>' : '') +
+    (t.statut === 'lnp' ? '<span class="deja-lu">déjà lu</span>' : '') + '</li>';
+}
+
 function envieHTML({ s, tomes }) {
   const nums = tomes.map(t => t.tome);
   const dejaLus = tomes.filter(t => t.statut === 'lnp').length;
-  const cases = tomes.map(t =>
-    '<li class="st-' + t.statut + '"><span class="cell" title="' + (t.statut === 'lnp' ? 'Tome ' + t.tome + ', déjà lu' : 'Tome ' + t.tome) + '">' + t.tome + '</span></li>').join('');
   return '<li class="envie">' +
     '<div class="mini-cover" aria-hidden="true"><span class="cover-initials">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s) + '</div>' +
     '<div><h3><a href="' + lienSerie(s) + '">' + esc(s.titre) + '</a></h3>' +
       '<p class="auteurs">' + esc(auteursCourts(s.auteurs)) + '</p></div>' +
     (s.note != null ? '<span class="note" aria-label="Note ' + s.note + ' sur 10">' + s.note + '/10</span>' : '<span></span>') +
     '<div class="tomes">' +
-      '<ul class="tomes-grid" aria-hidden="true">' + cases + '</ul>' +
+      '<ul class="fiches">' + tomes.map(ficheTomeHTML).join('') + '</ul>' +
       '<p class="detail">' + pluriel(nums.length, 'Tome', 'Tomes') + ' ' + plagesDeTomes(nums) +
         ' <span class="dispo">· ' + nums.length + ' ' + pluriel(nums.length, 'tome') + (dejaLus ? ', dont' : '') + '</span>' +
         (dejaLus ? ' <span class="lnp">' + dejaLus + ' déjà ' + pluriel(dejaLus, 'lu') + '</span>' : '') + '</p>' +
@@ -963,7 +991,7 @@ function initAchats() {
       if (o.box.checked) url.set(o.param, '1');
     });
     const visibles = [...document.querySelectorAll('.achats .groupe-envies')].filter(g => !g.closest('[hidden]'));
-    const nbTomes = visibles.reduce((n, g) => n + g.querySelectorAll('.tomes-grid li').length, 0);
+    const nbTomes = visibles.reduce((n, g) => n + g.querySelectorAll('.fiches > li, .tomes-grid > li').length, 0);
     const nbSeries = visibles.reduce((n, g) => n + g.querySelectorAll('.envie').length, 0);
     total.innerHTML = nbTomes + '<small>' + pluriel(nbTomes, 'tome') + ' · ' + nbSeries + ' ' + pluriel(nbSeries, 'série') + '</small>';
     history.replaceState(null, '', url.toString() ? '?' + url : location.pathname);
