@@ -233,8 +233,14 @@ def verifier_albums(albums, series_par_id):
         for champ in ("possede", "lu"):
             if not isinstance(a.get(champ), bool):
                 erreur(f, f"{libelle} : {champ} doit valoir true ou false")
+        # US-33 : ni possédé ni lu = « tome à acheter », gardé pour son EAN, son titre et sa
+        # couverture. Il doit être paru et n'entre pas dans ma vie de lecteur (pas de date).
         if a.get("possede") is False and a.get("lu") is False:
-            avertir(f, f"{libelle} : ni possédé ni lu, l'entrée est inutile")
+            tp = series_par_id.get(sid, {}).get("tomes_parus") if isinstance(series_par_id.get(sid), dict) else None
+            if est_entier(tome) and est_entier(tp) and tome > tp:
+                erreur(f, f"{libelle} : tome à acheter non paru (tomes_parus vaut {tp})")
+            if a.get("date_ajout") is not None:
+                erreur(f, f"{libelle} : tome à acheter avec une date_ajout (null attendu tant qu'il n'est ni acheté ni lu)")
         ean = a.get("ean")
         if ean is not None and not (isinstance(ean, str) and re.fullmatch(r"\d{10}|\d{13}", ean)):
             erreur(f, f"{libelle} : ean « {ean} » invalide (10 ou 13 chiffres, ou null)")
@@ -341,6 +347,55 @@ def verifier_couvertures(series_par_id, albums):
                 erreur("couvertures.json", f"« {sid} » : EAN {m.group(1)} ne correspond à aucun album de la série (relancer scripts/couvertures.py)")
 
 
+def charger_couvertures_tomes(f, series_par_id):
+    """US-33 : { serie_id: { "tome": URL https } }, généré ou manuel. Renvoie le contenu s'il est valide."""
+    chemin = DATA / f
+    if not chemin.exists():
+        return None
+    try:
+        contenu = json.loads(chemin.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        erreur(f, f"JSON invalide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}")
+        return None
+    if not isinstance(contenu, dict):
+        erreur(f, "le contenu doit être un objet { serie_id: { tome: url } }")
+        return None
+    for sid, tomes in contenu.items():
+        if sid not in series_par_id:
+            erreur(f, f"« {sid} » absent de series.json")
+        if not isinstance(tomes, dict):
+            erreur(f, f"« {sid} » : objet {{ tome: url }} attendu")
+            continue
+        tp = series_par_id.get(sid, {}).get("tomes_parus") if isinstance(series_par_id.get(sid), dict) else None
+        for tome, url in tomes.items():
+            if not re.fullmatch(r"[1-9]\d*", str(tome)):
+                erreur(f, f"« {sid} » : tome « {tome} » invalide (entier ≥ 1 en texte, ex. \"3\")")
+            elif est_entier(tp) and int(tome) > tp:
+                erreur(f, f"« {sid} » T{tome} : tome non paru (tomes_parus vaut {tp})")
+            if not isinstance(url, str) or not re.fullmatch(r"https://\S+", url):
+                erreur(f, f"« {sid} » T{tome} : URL « {url} » invalide (https:// attendu)")
+    return contenu
+
+
+def verifier_couvertures_tomes(series_par_id, albums):
+    """US-33 : couvertures par tome, surcharges manuelles reprises et EAN Open Library cohérents."""
+    manuelles = charger_couvertures_tomes("couvertures_tomes_manuelles.json", series_par_id) or {}
+    generees = charger_couvertures_tomes("couvertures_tomes.json", series_par_id)
+    if generees is None:
+        return
+    for sid, tomes in manuelles.items():
+        for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
+            if (generees.get(sid) or {}).get(tome) != url:
+                erreur("couvertures_tomes.json", f"« {sid} » T{tome} : surcharge manuelle non reprise (relancer scripts/couvertures.py)")
+    eans = {(a.get("serie_id"), str(a.get("tome")), a.get("ean")) for a in albums
+            if isinstance(a, dict) and isinstance(a.get("serie_id"), str) and isinstance(a.get("ean"), str)}
+    for sid, tomes in generees.items():
+        for tome, url in (tomes.items() if isinstance(tomes, dict) else []):
+            m = re.fullmatch(r"https://covers\.openlibrary\.org/b/isbn/(\d{13})-M\.jpg", str(url))
+            if m and (sid, tome, m.group(1)) not in eans:
+                erreur("couvertures_tomes.json", f"« {sid} » T{tome} : EAN {m.group(1)} ne correspond pas à l'album (relancer scripts/couvertures.py)")
+
+
 # BUG-01 : chaque page référence css/style.css?v=N et js/app.js?v=N, avec le même N
 # partout. On incrémente N quand l'un des deux fichiers change, pour que les
 # navigateurs ne gardent pas l'ancienne version en cache après un déploiement.
@@ -426,6 +481,7 @@ def main():
         verifier_reco(recos, series_par_id)
     if albums is not None and series is not None:
         verifier_couvertures(series_par_id, albums)
+        verifier_couvertures_tomes(series_par_id, albums)
     version = verifier_versions_statiques()
     verifier_service_worker(version)
     if reference:
