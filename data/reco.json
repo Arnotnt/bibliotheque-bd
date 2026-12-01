@@ -1,1 +1,75 @@
-[]
+[
+  {
+    "id": "w-e-s-t",
+    "titre": "W.E.S.T.",
+    "auteurs": [
+      "Xavier Dorison",
+      "Fabien Nury",
+      "Christian Rossi"
+    ],
+    "editeur": "Dargaud",
+    "tomes_parus": 6,
+    "statut_serie": "terminée",
+    "parution": "6 tomes (3 cycles de 2), de 2003 au T6 « Seth » en 2011 ; nouvelle intégrale en un volume le 20/11/2026",
+    "pourquoi": "Les scénaristes de Tyler Cross (10/10, Nury) et du Troisième Testament (10/10, Dorison) réunis : un western fantastique et noir dans l'Amérique de 1901, fini en 6 tomes, dans la veine d'Undertaker (8/10).",
+    "series_liees": [
+      "tyler-cross",
+      "le-troisieme-testament",
+      "undertaker"
+    ],
+    "sources": [
+      "https://www.ludum.fr/bd/w-e-s-t-integrale-nouvelle-edition-1010175",
+      "https://www.ludum.fr/bd/w-e-s-t-tome-6-seth-1010173"
+    ],
+    "date_reco": "2026-12-01",
+    "statut": "à découvrir"
+  },
+  {
+    "id": "le-maitre-d-armes",
+    "titre": "Le Maître d'armes",
+    "auteurs": [
+      "Xavier Dorison",
+      "Joël Parnotte"
+    ],
+    "editeur": "Dargaud",
+    "tomes_parus": 1,
+    "statut_serie": "terminée",
+    "parution": "One-shot paru le 02/10/2015 ; édition noir et blanc annoncée le 22/01/2027",
+    "pourquoi": "Un one-shot historique de Dorison, le scénariste de 1629 (10/10) et du Troisième Testament (10/10) : un maître d'armes escorte un traducteur de la Bible à travers le Jura au XVIe siècle. Premier prix international du manga pour une BD française.",
+    "series_liees": [
+      "1629-ou-l-effrayante-histoire-des-naufrages-du-jakarta",
+      "le-troisieme-testament"
+    ],
+    "sources": [
+      "https://www.ludum.fr/bd/le-maitre-d-armes-1010248",
+      "https://www.livreshebdo.fr/article/une-bd-francaise-remporte-pour-la-premiere-fois-le-prix-du-manga-international"
+    ],
+    "date_reco": "2026-12-01",
+    "statut": "à découvrir"
+  },
+  {
+    "id": "criminal",
+    "titre": "Criminal",
+    "auteurs": [
+      "Ed Brubaker",
+      "Sean Phillips"
+    ],
+    "editeur": "Delcourt",
+    "tomes_parus": 3,
+    "statut_serie": "en cours",
+    "parution": "3 intégrales chez Delcourt, la dernière en juillet 2023 ; récits indépendants, série encore active en VO (« Five Gears in Reverse », mai 2026)",
+    "pourquoi": "Le scénariste de Friday (8/10) dans son registre phare : des polars noirs indépendants les uns des autres, à lire dans n'importe quel ordre, pour l'amateur de Tyler Cross (10/10) et Blacksad (10/10).",
+    "series_liees": [
+      "friday",
+      "tyler-cross",
+      "blacksad"
+    ],
+    "sources": [
+      "https://www.ludum.fr/comics/criminal-tome-1-integrale-1004241",
+      "https://www.laprocure.com/product/1348256/brubaker-ed-criminal-integrale-vol-3",
+      "https://smashpages.net/2026/05/25/cant-wait-for-wednesday-ed-brubaker-sean-phillips-return-to-the-world-of-criminal/"
+    ],
+    "date_reco": "2026-12-01",
+    "statut": "à découvrir"
+  }
+]
