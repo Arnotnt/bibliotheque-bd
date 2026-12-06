@@ -2250,6 +2250,15 @@
     "date_ajout": "1992"
   },
   {
+    "serie_id": "little-tulip",
+    "tome": 1,
+    "titre": null,
+    "ean": "9782803634170",
+    "possede": false,
+    "lu": true,
+    "date_ajout": "2026-12-06"
+  },
+  {
     "serie_id": "logicomix",
     "tome": 1,
     "titre": null,
