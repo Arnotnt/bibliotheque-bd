@@ -975,7 +975,9 @@
     "tomes_parus": 3,
     "suivie": false,
     "note": 7,
-    "avis": "Pas mal mais un peu trop violent à mon goût."
+    "avis": "Pas mal mais un peu trop violent à mon goût.",
+    "regard": "hors goût",
+    "achat_arrete": true
   },
   {
     "id": "logicomix",
