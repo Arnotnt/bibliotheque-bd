@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-07 — OPT-08 — Claude fusionne lui-même toutes les PR de demandes types qui ne touchent que `data/` (et plus seulement celles d'ajout de lecture), une fois l'Action `verifier` passée (#122)
 - 2026-11-30 — Sprint 8 — Clôture : rétro dans `docs/retro.md`, historique des sprints à jour ; 13 pts sur 13 (#115)
 - 2026-11-30 — OPT-07 — Ménage : 23 lignes de CSS mort ou en double retirées (bloc sombre redondant avec `data-theme`, `.rows .r-own`, `.r-miss`, `.seg-own`, `.annonces a`, `.site-footer a`, doublons de `.cover`, `.note-badge` et `.sr-only`), `id="contenu"` inutilisé ; « derniers ajouts » retiré de `CLAUDE.md` et de la description de `stats.html`, structure complétée (`docs/veille/`, `docs/audit/`, `docs/mockups/source/`, `import/`), historique des sprints et en-tête de `setup_github.sh` à jour (#114)
 - 2026-11-30 — US-34 — Accessibilité du thème « Planche » : anneau de focus noir dans l'en-tête (11,9:1 au lieu de 1,4:1 en sombre), flèche des listes à la couleur du thème, focus des puces non rogné, reco rejetée sans opacité (8,1:1 en clair au lieu de 3,7:1), un seul `h1` par page, cartes en `h3` sous un `h2`, légende en `role="group"`, onglet Collection marqué sur les pages série et auteur (#113)
