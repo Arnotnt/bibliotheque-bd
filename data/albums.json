@@ -2252,11 +2252,29 @@
   {
     "serie_id": "little-tulip",
     "tome": 1,
-    "titre": null,
+    "titre": "Little Tulip",
     "ean": "9782803634170",
     "possede": false,
     "lu": true,
     "date_ajout": "2026-12-06"
+  },
+  {
+    "serie_id": "little-tulip",
+    "tome": 2,
+    "titre": "New York Cannibals",
+    "ean": "9782803672530",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
+  },
+  {
+    "serie_id": "little-tulip",
+    "tome": 3,
+    "titre": "Resurrection Hill",
+    "ean": "9782808201292",
+    "possede": false,
+    "lu": false,
+    "date_ajout": null
   },
   {
     "serie_id": "logicomix",
