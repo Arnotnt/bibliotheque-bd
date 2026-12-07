@@ -13,7 +13,7 @@ mockups, user stories en issues GitHub, sprints, pull requests et revues.
 
 ## Rôles
 - **Arnaud** : Product Owner et reviewer. Il priorise, pose les milestones, valide les mockups, relit et fusionne les PR.
-- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne fusionne jamais et ne pose jamais de milestone seul, **sauf** la PR d'un ajout de lecture (skill `ajout-bd`, OPT-06, 2026-11-29) : Claude la fusionne lui-même si elle ne touche que `data/` et que l'Action `verifier` est passée.
+- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne pose jamais de milestone seul. Fusionne lui-même la PR d'une **demande type** (ajout de lecture, note, `regard`, `achat_arrete`, statut de reco…) si elle ne touche que `data/` et que l'Action `verifier` est passée (OPT-06, OPT-08, 2026-12-07) ; les autres PR (développement, veille mensuelle) sont fusionnées par Arnaud.
 
 ## Organisation agile dans GitHub
 
@@ -200,6 +200,7 @@ import/export-bubble.csv  export Bubble d'origine (US-01), lu une seule fois par
   `note` : entier de 0 à 10 ; `avis` : le texte donné, avec une majuscule et un point final, sans le réécrire. Testé le 2026-11-14 sur Okko.
   Si l'avis indique un `regard` (« classique », « pour la jeunesse », « pas mon style », « j'ai arrêté »), le proposer et l'ajouter après mon accord.
   Si la note est ≥ 8 et que la série n'est pas déjà coup de cœur, me demander « Coup de cœur ? » et n'ajouter `coup_de_coeur` qu'après mon oui (US-26).
+- Toutes les demandes types passent par une PR que **Claude fusionne lui-même** une fois l'Action `verifier` passée, si elle ne touche que `data/` (OPT-08).
 - « Retire Gaston des séries à acheter » → ajouter `achat_arrete: true` à la série (US-32) ; « Remets Gaston dans les séries à acheter » → retirer le champ.
 - « Fais la veille des nouveautés » → pour chaque série `suivie`, chercher les tomes à paraître et mettre à jour `tomes_parus`.
 - « Fais la veille mensuelle » → les trois veilles d'un coup et une PR (procédure « Veille mensuelle automatique », US-30).
