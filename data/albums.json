@@ -3002,7 +3002,7 @@
     "titre": "L'Indien blanc",
     "ean": "9782505075318",
     "possede": true,
-    "lu": false,
+    "lu": true,
     "date_ajout": "2026-11-15"
   },
   {
@@ -3011,7 +3011,7 @@
     "titre": "Salvaje",
     "ean": "9782505083382",
     "possede": true,
-    "lu": false,
+    "lu": true,
     "date_ajout": "2026-11-15"
   },
   {
