@@ -1498,9 +1498,9 @@
     "tome": 10,
     "titre": "Le Dragon d'Outretemps",
     "ean": "9782302099531",
-    "possede": false,
+    "possede": true,
     "lu": false,
-    "date_ajout": null
+    "date_ajout": "2026-12-24"
   },
   {
     "serie_id": "lanfeust-des-etoiles",
@@ -1858,18 +1858,18 @@
     "tome": 14,
     "titre": "La Tombe d'un dieu",
     "ean": "9782505089414",
-    "possede": false,
+    "possede": true,
     "lu": false,
-    "date_ajout": null
+    "date_ajout": "2026-12-24"
   },
   {
     "serie_id": "le-scorpion",
     "tome": 15,
     "titre": "Le Secret du Scorpion",
     "ean": "9782505119975",
-    "possede": false,
+    "possede": true,
     "lu": false,
-    "date_ajout": null
+    "date_ajout": "2026-12-24"
   },
   {
     "serie_id": "le-scorpion-le-proces-scorpion",
