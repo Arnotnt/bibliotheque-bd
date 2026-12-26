@@ -71,8 +71,8 @@ async function chargerJSON(chemin) {
 function afficherHorsLigne(contenu) {
   if (!donneesHorsLigne || document.getElementById('hors-ligne')) return;
   const date = new Date(donneesHorsLigne);
-  const texte = isNaN(date) ? 'Hors ligne : dernières données enregistrées'
-    : 'Hors ligne : données du ' + date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const texte = isNaN(date) ? 'Hors ligne ou réseau lent : dernières données enregistrées'
+    : 'Hors ligne ou réseau lent : données du ' + date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   contenu.insertAdjacentHTML('afterbegin', '<p class="hors-ligne" id="hors-ligne" role="status">' + esc(texte) + '</p>');
 }
 
@@ -1227,10 +1227,13 @@ async function demarrer() {
   const contenu = document.querySelector('main');
   let series, recos;
   try {
-    series = enrichirTout(await chargerDonnees());
-    if (['stats', 'auteur', 'reco'].includes(page)) {
-      const lecture = chargerJSON('data/reco.json');
-      recos = await (page === 'reco' ? lecture : lecture.catch(() => []));
+    // Recos demandées en même temps que le reste (BUG-04) ; facultatives hors de leur page.
+    const avecRecos = ['stats', 'auteur', 'reco'].includes(page);
+    const lecture = avecRecos ? chargerJSON('data/reco.json') : Promise.resolve([]);
+    const [donnees, lues] = await Promise.all([chargerDonnees(), page === 'reco' ? lecture : lecture.catch(() => [])]);
+    series = enrichirTout(donnees);
+    if (avecRecos) {
+      recos = lues;
       if (!Array.isArray(recos)) throw new Error('data/reco.json : une liste est attendue');
     }
   } catch (erreur) {
