@@ -19,6 +19,12 @@ import sys
 import unicodedata
 from pathlib import Path
 
+try:
+    from zoneinfo import ZoneInfo
+    PARIS = ZoneInfo("Europe/Paris")
+except Exception:  # fuseaux horaires absents de la machine : heure locale
+    PARIS = None
+
 RACINE = Path(__file__).resolve().parent.parent
 DATA = RACINE / "data"
 
@@ -100,11 +106,40 @@ def est_liste_de_textes(valeur):
     return isinstance(valeur, list) and all(isinstance(v, str) and v.strip() for v in valeur)
 
 
+def aujourd_hui():
+    """Date du jour à Paris, même quand le script tourne en UTC (Action, session cloud) : INC-02."""
+    return datetime.datetime.now(PARIS).date()
+
+
+def cle_ean_valide(ean):
+    """Clé de contrôle d'un EAN-13 ou d'un ISBN-10 (INC-02)."""
+    chiffres = [int(c) for c in ean]
+    if len(chiffres) == 13:
+        return sum(c * (3 if i % 2 else 1) for i, c in enumerate(chiffres)) % 10 == 0
+    return sum(c * (10 - i) for i, c in enumerate(chiffres)) % 11 == 0
+
+
+def lire_json(nom, texte):
+    """json.loads qui signale un champ écrit deux fois dans le même objet : Python ne garderait
+    que le dernier, en silence (INC-02)."""
+    def objet(paires):
+        resultat = dict(paires)
+        if len(resultat) != len(paires):
+            champs = [c for c, _ in paires]
+            doubles = sorted({c for c in champs if champs.count(c) > 1})
+            ou = resultat.get("id") or resultat.get("serie_id")
+            if ou and "tome" in resultat:
+                ou = f"{ou} T{resultat['tome']}"
+            erreur(nom, (f"« {ou} » : " if ou else "") + f"champ en double : {', '.join(doubles)}")
+        return resultat
+    return json.loads(texte, object_pairs_hook=objet)
+
+
 def charger(nom):
     chemin = DATA / nom
     try:
         with open(chemin, encoding="utf-8") as f:
-            contenu = json.load(f)
+            contenu = lire_json(nom, f.read())
     except FileNotFoundError:
         erreur(nom, "fichier introuvable")
         return None
@@ -192,7 +227,7 @@ def verifier_a_paraitre(f, libelle, s):
         if date is not None:
             if not date_partielle_valide(date):
                 erreur(f, f"{lib} : date « {date} » invalide (AAAA, AAAA-MM, AAAA-MM-JJ ou null, mois de 01 à 12)")
-            elif fin_de_periode(date) < datetime.date.today():
+            elif fin_de_periode(date) < aujourd_hui():
                 avertir(f, f"{lib} : date {date} dépassée, à vérifier lors de la prochaine veille")
         if not isinstance(a.get("a_verifier"), bool):
             erreur(f, f"{lib} : a_verifier doit valoir true ou false")
@@ -310,6 +345,8 @@ def verifier_albums(albums, series_par_id):
         if ean is not None and not (isinstance(ean, str) and re.fullmatch(r"\d{10}|\d{13}", ean)):
             erreur(f, f"{libelle} : ean « {ean} » invalide (10 ou 13 chiffres, ou null)")
         elif isinstance(ean, str):
+            if not cle_ean_valide(ean):
+                erreur(f, f"{libelle} : ean {ean} faux (clé de contrôle), un chiffre est mal saisi")
             if ean in eans:
                 erreur(f, f"{libelle} : ean {ean} déjà utilisé par l'album {eans[ean]}")
             eans.setdefault(ean, f"{sid} T{tome}")
@@ -319,17 +356,19 @@ def verifier_albums(albums, series_par_id):
         if date is not None:
             if not date_partielle_valide(date):
                 erreur(f, f"{libelle} : date_ajout « {date} » invalide (AAAA, AAAA-MM, AAAA-MM-JJ ou null)")
-            elif debut_de_periode(date) > datetime.date.today():
+            elif debut_de_periode(date) > aujourd_hui():
                 erreur(f, f"{libelle} : date_ajout « {date} » dans le futur")
     for sid, tome in max_tome.items():
         tp = series_par_id[sid].get("tomes_parus") if sid in series_par_id else None
         if est_entier(tp) and tome > tp:
-            avertir(f, f"série « {sid} » : tome {tome} présent alors que tomes_parus vaut {tp}")
+            # INC-02 : erreur et non avertissement, les demandes types ne sont plus relues (OPT-09).
+            erreur(f, f"série « {sid} » : tome {tome} présent alors que tomes_parus vaut {tp}")
 
 
 def verifier_reco(recos, series_par_id):
     f = "reco.json"
     ids = set()
+    titres_recos = {}
     titres_series = {normaliser(s.get("titre")): sid for sid, s in series_par_id.items()}
     for i, r in enumerate(recos):
         if not isinstance(r, dict):
@@ -344,6 +383,10 @@ def verifier_reco(recos, series_par_id):
             erreur(f, f"{libelle} : déjà dans series.json (lue ou possédée), à retirer des recos")
         elif normaliser(r.get("titre")) in titres_series:
             erreur(f, f"{libelle} : même titre que la série « {titres_series[normaliser(r.get('titre'))]} » de series.json")
+        cle = normaliser(r.get("titre"))
+        if cle and cle in titres_recos:
+            erreur(f, f"{libelle} : même titre que la reco « {titres_recos[cle]} »")
+        titres_recos.setdefault(cle, rid)
         # BUG-02 : champs affichés par le site (reco.html, tableau de bord, page auteur).
         for champ in ("titre", "editeur", "parution"):
             if not isinstance(r.get(champ), str) or not r[champ].strip():
@@ -386,7 +429,7 @@ def verifier_fichier_couvertures(f, series_par_id):
     if not chemin.exists():
         return
     try:
-        couvertures = json.loads(chemin.read_text(encoding="utf-8"))
+        couvertures = lire_json(f, chemin.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         erreur(f, f"JSON invalide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}")
         return
@@ -428,7 +471,7 @@ def charger_couvertures_tomes(f, series_par_id):
     if not chemin.exists():
         return None
     try:
-        contenu = json.loads(chemin.read_text(encoding="utf-8"))
+        contenu = lire_json(f, chemin.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         erreur(f, f"JSON invalide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}")
         return None

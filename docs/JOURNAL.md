@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-26 — INC-02 — Script de vérification : EAN à la clé fausse, recos au même titre, champ JSON en double et tome au-delà de `tomes_parus` refusés ; date du jour à l'heure de Paris ; actions GitHub en v7 (Node 24) (#132)
 - 2026-12-26 — OPT-09 — Demandes types (`data/` seulement) poussées directement sur `main` après vérification locale, PR pour tout le reste ; remplace OPT-06 et OPT-08 (#131)
 - 2026-12-26 — Audit — Deuxième audit complet du code en lecture seule (`docs/audit/2026-12-26.md`) : 0 constat bloquant, 2 importants tracés en BUG-04 (#125), 13 mineurs dont 7 tracés en BUG-05 (#126) et INC-02 (#127) (#128)
 - 2026-12-07 — OPT-08 — Claude fusionne lui-même toutes les PR de demandes types qui ne touchent que `data/` (et plus seulement celles d'ajout de lecture), une fois l'Action `verifier` passée (#122)
