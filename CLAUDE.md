@@ -13,7 +13,7 @@ mockups, user stories en issues GitHub, sprints, pull requests et revues.
 
 ## Rôles
 - **Arnaud** : Product Owner et reviewer. Il priorise, pose les milestones, valide les mockups, relit et fusionne les PR.
-- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne pose jamais de milestone seul. Fusionne lui-même la PR d'une **demande type** (ajout de lecture, note, `regard`, `achat_arrete`, statut de reco…) si elle ne touche que `data/` et que l'Action `verifier` est passée (OPT-06, OPT-08, 2026-12-07) ; les autres PR (développement, veille mensuelle) sont fusionnées par Arnaud.
+- **Claude Code** : équipe de développement. Rédige les issues, code, ouvre les PR. Ne pose jamais de milestone seul. Pousse directement sur `main` les **demandes types** (ajout de BD, lecture, note, `regard`, `achat_arrete`, statut de reco…) qui ne touchent que `data/` ; tout le reste (développement, règles, documentation, veille mensuelle) passe par une PR fusionnée par Arnaud (OPT-09, 2026-12-26, remplace OPT-06 et OPT-08).
 
 ## Organisation agile dans GitHub
 
@@ -57,7 +57,7 @@ Chaque issue porte exactement un label type, un epic, une priorité et une estim
 - HTML + CSS + JavaScript vanilla, **sans build ni npm**.
 - Données dans des fichiers JSON sous `data/`, lues par le site au chargement.
 - Déploiement : GitHub Pages depuis la branche `main`, à la racine. Repo public.
-- `main` est protégée (OPT-04, 2026-11-18) : une PR ne se fusionne que si l'Action `verifier` passe ; ni force-push ni suppression. Les administrateurs gardent le droit de pousser directement (commits de données des demandes types) et de contourner le contrôle en cas d'urgence.
+- `main` est protégée (OPT-04, 2026-11-18) : une PR ne se fusionne que si l'Action `verifier` passe ; ni force-push ni suppression. Les administrateurs gardent le droit de pousser directement, réservé aux demandes types (OPT-09), et de contourner le contrôle en cas d'urgence.
 
 ## Structure
 ```
@@ -195,12 +195,13 @@ import/export-bubble.csv  export Bubble d'origine (US-01), lu une seule fois par
 - En fin de sprint, proposer la démo (ce qui est en ligne) et une rétro de 3 lignes.
 
 ## Demandes types (gestion courante, sans issue)
-- « J'ai acheté et lu Blacksad tome 8 » / « J'ai lu Undertaker 1 à 3 chez un ami » → **skill `ajout-bd`** (`.claude/skills/ajout-bd/SKILL.md`, OPT-03) : série créée si besoin, albums, EAN (BnF, libraires), titres, couverture (Claude ajoute lui-même une couverture manuelle si Open Library ne trouve rien, le PO corrige ensuite), note et avis, vérification, commit, PR **fusionnée par Claude** une fois l'Action passée (OPT-06). Testée le 2026-11-15 sur Les 5 Terres, Dead Train, Cyborgs et RIP.
+- « J'ai acheté et lu Blacksad tome 8 » / « J'ai lu Undertaker 1 à 3 chez un ami » → **skill `ajout-bd`** (`.claude/skills/ajout-bd/SKILL.md`, OPT-03) : série créée si besoin, albums, EAN (BnF, libraires), titres, couverture (Claude ajoute lui-même une couverture manuelle si Open Library ne trouve rien, le PO corrige ensuite), note et avis, vérification, commit et push direct sur `main` (OPT-09). Testée le 2026-11-15 sur Les 5 Terres, Dead Train, Cyborgs et RIP.
 - « Note Tyler Cross 9/10 : ambiance géniale » → mettre à jour la série.
   `note` : entier de 0 à 10 ; `avis` : le texte donné, avec une majuscule et un point final, sans le réécrire. Testé le 2026-11-14 sur Okko.
   Si l'avis indique un `regard` (« classique », « pour la jeunesse », « pas mon style », « j'ai arrêté »), le proposer et l'ajouter après mon accord.
   Si la note est ≥ 8 et que la série n'est pas déjà coup de cœur, me demander « Coup de cœur ? » et n'ajouter `coup_de_coeur` qu'après mon oui (US-26).
-- Toutes les demandes types passent par une PR que **Claude fusionne lui-même** une fois l'Action `verifier` passée, si elle ne touche que `data/` (OPT-08).
+- **Push direct** (OPT-09) : une demande type qui ne touche que `data/` se commite et se pousse directement sur `main`, sans PR. Avant le push : `main` à jour et `python3 scripts/verifier_donnees.py` à 0 erreur, car l'Action `verifier` ne contrôle qu'après. Si elle échoue après le push, corriger aussitôt et prévenir le PO. Si l'environnement ne permet pas de pousser sur `main` (session cloud), passer par une PR que Claude fusionne une fois l'Action passée.
+- Dès qu'un autre fichier que `data/` change (fonctionnalité, script, règle, documentation) : issue et PR, fusionnée par le PO. La veille mensuelle reste en PR.
 - « Retire Gaston des séries à acheter » → ajouter `achat_arrete: true` à la série (US-32) ; « Remets Gaston dans les séries à acheter » → retirer le champ.
 - « Fais la veille des nouveautés » → pour chaque série `suivie`, chercher les tomes à paraître et mettre à jour `tomes_parus`.
 - « Fais la veille mensuelle » → les trois veilles d'un coup et une PR (procédure « Veille mensuelle automatique », US-30).

@@ -57,5 +57,5 @@ Sources, dans cet ordre :
 1. Montrer à Arnaud ce qui change : séries créées, albums, EAN trouvés et manquants, couvertures choisies.
 2. `python3 scripts/verifier_donnees.py` : 0 erreur.
 3. Commiter `data/` avec un message clair (« Ajout Blacksad T8, lu, possédé »), qui cite les sources de `tomes_parus`, des EAN et des couvertures choisies à la main.
-4. Si l'on n'est pas sur `main` ou si la branche est protégée : branche `data-…` et PR, comme d'habitude.
-5. **Fusionner soi-même la PR** (OPT-06, accord du PO du 2026-11-29), à deux conditions : elle ne touche que `data/`, et l'Action `verifier` est passée. Vérifier ensuite qu'elle est bien fusionnée (`merged: true`) avant de l'annoncer au PO. Si une condition manque, laisser la PR au PO.
+4. **Pousser directement sur `main`**, sans PR (OPT-09, décision du PO du 2026-12-26), à deux conditions : le commit ne touche que `data/`, et la vérification donne 0 erreur. Partir de `main` à jour (`git pull --ff-only`). Vérifier ensuite que l'Action `verifier` est passée ; sinon corriger aussitôt et prévenir le PO.
+5. Si le push sur `main` est impossible (session cloud) : branche `data-…`, PR, et la fusionner soi-même une fois l'Action passée. Si un autre fichier que `data/` change : PR laissée au PO.
