@@ -9,7 +9,7 @@
    VERSION doit valoir le N de ?v=N des pages : scripts/verifier_donnees.py le contrôle. */
 'use strict';
 
-const VERSION = 21;
+const VERSION = 22;
 const CACHE_SITE = 'bd-site-v' + VERSION;
 const CACHE_DONNEES = 'bd-donnees';
 const CACHE_IMAGES = 'bd-images-v2'; // v2 (BUG-04) : l'ancien cache pouvait contenir des images refusées

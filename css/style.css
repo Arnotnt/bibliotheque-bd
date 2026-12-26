@@ -3,7 +3,7 @@
    cartouches, bulles et note en explosion. Les couleurs de statut de la charte sont inchangées. */
 
 :root {
-  --bg: #F3EAD3; --surf: #FFFDF5; --surf2: #F7E7B5; --line: #1B1B1B;
+  --bg: #F3EAD3; --surf: #FFFDF5; --surf2: #F7E7B5;
   --ink: #1B1B1B; --ink2: #4A4339;
   --own: #6B4A2F; --read: #2C5F8F; --onread: #FFFFFF; --readtint: #DDE8F3;
   --toread: #E3A43A; --ontoread: #2B2119; --toreadtxt: #875810; --toreadtint: #F7EAD0;
@@ -11,12 +11,12 @@
   --cover: #E4D8C3; --covertxt: #5A4E40;
   --jaune: #FFD23F; --rouge: #D02C20; --onrouge: #FFFFFF; --cyan: #2FA4D9;
   --trame: rgba(27, 27, 27, 0.10);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --bg: #14171F; --surf: #1E2230; --surf2: #2A2F40; --line: #F2EADD;
+/* À l'écran seulement : l'impression garde les couleurs claires, encre foncée sur blanc (BUG-05). */
+@media screen { :root[data-theme="dark"] {
+  --bg: #14171F; --surf: #1E2230; --surf2: #2A2F40;
   --ink: #F2EADD; --ink2: #BDB4A6;
   --own: #D6B38E; --read: #8DB8E6; --onread: #10202F; --readtint: #1F3247;
   --toread: #E9B455; --ontoread: #1A1612; --toreadtxt: #F0C470; --toreadtint: #3A2D17;
@@ -25,7 +25,7 @@
   --jaune: #FFC930; --rouge: #FF6A5A; --onrouge: #1B1B1B; --cyan: #5BC2EE;
   --trame: rgba(242, 234, 221, 0.07);
   color-scheme: dark;
-}
+} }
 
 /* Motif « manquant » : hachures à 135°. Trait encré, ombres dures, polices de lettrage. */
 :root {
@@ -481,6 +481,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .histo-axis { display: grid; grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr)); gap: 6px; margin-top: -6px; }
 .histo-axis span { text-align: center; font-size: 13px; color: var(--ink2); }
 .histo-note { margin: 0; font-size: 13px; color: var(--ink2); }
+.histo-resume { font-size: 14px; }
 
 /* Mes goûts en chiffres (US-22) */
 .panel-large { grid-column: 1 / -1; }
@@ -615,9 +616,9 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
   .fiche .ean { font-size: 10px; letter-spacing: -.3px; }
 }
 @media print {
-  /* Seule la liste à acheter s'imprime. */
+  /* Tableau de bord : seule la liste à acheter s'imprime. Le bilan s'imprime en entier (BUG-05). */
   .site-header, .envies-options, .site-footer, .envie .mini-cover,
-  .page-stats > .page-title, .page-stats > .kpis, .page-stats > .panels { display: none !important; }
+  [data-page="stats"] .page-title, [data-page="stats"] .kpis, [data-page="stats"] .panels, .bilan-annee { display: none !important; }
   .achats { border: none; padding: 0; }
   body { background: #fff; background-image: none; }
   .achats, .envie { box-shadow: none; }
@@ -640,12 +641,23 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 .bilan-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
 .bilan-annee select { min-height: 44px; }
 .bilan-note { font-size: 26px; }
+.bilan-contenu { display: flex; flex-direction: column; gap: 18px; }
+/* Une colonne assez large pour lire et toucher chaque année ; le graphique défile si besoin (BUG-05). */
+.histo-defile { overflow-x: auto; padding-bottom: 4px; }
+.histo-large { display: flex; flex-direction: column; gap: 12px; min-width: calc(var(--cols) * 46px); }
 .histo-annees-axe { margin-top: -6px; }
 .histo-annees-axe button {
   min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink2); font: inherit; font-size: 13px;
   cursor: pointer; text-decoration: underline dotted;
 }
 .histo-annees-axe button[aria-current="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+@media print {
+  .bar, .bar span, .histo i, .swatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .histo-defile { overflow: visible; }
+  .histo-large { min-width: 0; }
+  .histo-annees-axe button { writing-mode: vertical-rl; justify-self: center; text-decoration: none; }
+  .bilan-contenu .panel, .panel-large { break-inside: avoid; }
+}
 .tome-date { display: block; font-size: 12px; color: var(--ink2); }
 .encart-erreur p { margin: 0; color: var(--ink2); }
 
