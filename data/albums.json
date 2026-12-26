@@ -1499,7 +1499,7 @@
     "titre": "Le Dragon d'Outretemps",
     "ean": "9782302099531",
     "possede": true,
-    "lu": false,
+    "lu": true,
     "date_ajout": "2026-12-24"
   },
   {
@@ -1859,7 +1859,7 @@
     "titre": "La Tombe d'un dieu",
     "ean": "9782505089414",
     "possede": true,
-    "lu": false,
+    "lu": true,
     "date_ajout": "2026-12-24"
   },
   {
