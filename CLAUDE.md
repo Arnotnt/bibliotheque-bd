@@ -130,6 +130,7 @@ import/export-bubble.csv  export Bubble d'origine (US-01), lu une seule fois par
   `tome` > `tomes_parus` ; `titre` ou `null` ; `date` au format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`, ou `null` si inconnue ; `a_verifier` : `true` si la date vient d'une seule source ou d'une précommande ; au moins une source. Champ absent quand rien n'est annoncé (pas de liste vide).
 - `genres` (règle DATA-02, 2026-11-14) : de 1 à 3 genres, du plus au moins marquant, choisis dans cette liste fermée : `aventure`, `fantasy`, `science-fiction`, `polar`, `thriller`, `historique`, `western`, `humour`, `jeunesse`, `espionnage`, `fantastique`, `animalier`, `guerre`, `aviation`, `shōnen`, `sport`, `documentaire`. Ajouter un genre demande l'accord du PO et la mise à jour de `GENRES` dans `scripts/verifier_donnees.py`.
 - `categorie` : `BD`, `Manga` ou `Comics` (informatif, non lu par le site). `editeur` et `avis` : texte ou `null`.
+- **Contrôles de saisie** (INC-02, 2026-12-26) : le script refuse un `ean` à la clé de contrôle fausse, un tome au-delà de `tomes_parus`, deux recos au même titre et un champ écrit deux fois dans la même entrée. « Aujourd'hui » s'entend à l'heure de Paris.
 - **Champs connus** (INC-01, 2026-11-30) : le script de vérification refuse tout champ absent du modèle de données (`coup_de_cœur` au lieu de `coup_de_coeur`, `regards`…), dans `series.json`, `albums.json`, `reco.json` et `a_paraitre`, et signale les séries au même titre sous deux `id` et les albums au même EAN. Ajouter un champ au modèle = l'ajouter ici et dans `CHAMPS_…` de `scripts/verifier_donnees.py`.
 
 `data/albums.json`
@@ -183,6 +184,7 @@ import/export-bubble.csv  export Bubble d'origine (US-01), lu une seule fois par
 - `titre`, `auteurs`, `editeur`, `tomes_parus` et `parution` sont obligatoires (BUG-02, contrôlés par le script).
 - Une nouvelle demande de recommandations ajoute des entrées ; on ne supprime une reco qu'avec mon accord.
 - `statut` (US-11) : `à découvrir` (par défaut à la création) | `intéressé` | `rejeté`. Une reco rejetée reste dans le fichier et s'affiche grisée sur la page Recommandations, filtrable par statut.
+- Rejets temporaires (pour 6 mois, décision du PO) : W.E.S.T., Le Maître d'armes et Criminal, jusqu'au 2027-06-04. Passé cette date, me demander s'il faut les remettre `à découvrir`.
 
 ## Règles pour Claude
 - Toujours répondre en français.
