@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-26 — OPT-09 — Demandes types (`data/` seulement) poussées directement sur `main` après vérification locale, PR pour tout le reste ; remplace OPT-06 et OPT-08 (#131)
 - 2026-12-26 — Audit — Deuxième audit complet du code en lecture seule (`docs/audit/2026-12-26.md`) : 0 constat bloquant, 2 importants tracés en BUG-04 (#125), 13 mineurs dont 7 tracés en BUG-05 (#126) et INC-02 (#127) (#128)
 - 2026-12-07 — OPT-08 — Claude fusionne lui-même toutes les PR de demandes types qui ne touchent que `data/` (et plus seulement celles d'ajout de lecture), une fois l'Action `verifier` passée (#122)
 - 2026-11-30 — Sprint 8 — Clôture : rétro dans `docs/retro.md`, historique des sprints à jour ; 13 pts sur 13 (#115)
