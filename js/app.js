@@ -21,6 +21,12 @@ function pluriel(n, singulier, plurielForme) {
   return n > 1 ? (plurielForme || singulier + 's') : singulier;
 }
 
+/** Pourcentage entier affiché : 100 seulement si tout y est, 0 seulement s'il n'y a rien. */
+function pctEntier(n, total) {
+  if (!total || !n) return 0;
+  return n === total ? 100 : Math.min(99, Math.max(1, Math.round(n / total * 100)));
+}
+
 function pct(n, total) {
   return total ? (n / total * 100).toFixed(2) + '%' : '0%';
 }
@@ -268,7 +274,7 @@ function afficherStatsEnTete(series) {
   if (!el) return;
   const albums = series.reduce((n, s) => n + s.possedes, 0);
   const lus = series.reduce((n, s) => n + s.lu, 0);
-  const pctLus = albums ? Math.round(lus / albums * 100) : 0;
+  const pctLus = pctEntier(lus, albums);
   el.innerHTML = series.length + ' ' + pluriel(series.length, 'série') +
     ' · <span class="stat-own">' + albums + ' ' + pluriel(albums, 'album') + '</span>' +
     ' · <span class="stat-read">' + pctLus + ' % lus</span>';
@@ -656,7 +662,7 @@ function kpisHTML(series) {
   const possedes = series.reduce((n, s) => n + s.possedes, 0);
   const lus = series.reduce((n, s) => n + s.lus, 0);
   const lusPossedes = series.reduce((n, s) => n + s.lu, 0);
-  const pctLu = possedes ? Math.round(lusPossedes / possedes * 100) : 0;
+  const pctLu = pctEntier(lusPossedes, possedes);
   return '<div class="kpis">' +
     '<div class="kpi"><strong>' + series.length + '</strong><span>' + pluriel(series.length, 'série') + '</span></div>' +
     '<div class="kpi k-own"><strong>' + possedes + '</strong><span>' + pluriel(possedes, 'album possédé', 'albums possédés') + '</span></div>' +
@@ -732,7 +738,7 @@ function notesHTML(series) {
   const aria = 'Répartition des notes : ' + echelle.slice().reverse().filter(n => compte[n])
     .map(n => n + '/10 : ' + compte[n] + ' ' + pluriel(compte[n], 'série')).join(', ') + '.';
   return '<section class="panel" aria-labelledby="t-notes">' +
-    '<div><h2 id="t-notes">Répartition des notes</h2><p class="histo-note" style="font-size:14px">' +
+    '<div><h2 id="t-notes">Répartition des notes</h2><p class="histo-note histo-resume">' +
     notees.length + ' ' + pluriel(notees.length, 'série notée', 'séries notées') + ' sur ' + series.length +
     (moyenne ? ' · moyenne ' + moyenne + '/10' : '') + '</p></div>' +
     '<div class="histo" role="img" aria-label="' + esc(aria) + '" style="--cols:' + echelle.length + '">' + barres + '</div>' +
@@ -1136,11 +1142,12 @@ function anneesHistoHTML(lectures, annees, choisie) {
   return '<section class="panel panel-large" aria-labelledby="t-annees">' +
     '<div class="panel-head"><div><h2 id="t-annees">Albums lus par année</h2>' +
     '<p>D’après la date d’ajout ou de lecture de chaque album · cliquer sur une année pour voir son bilan</p></div></div>' +
+    '<div class="histo-defile"><div class="histo-large" style="--cols:' + chrono.length + '">' +
     '<div class="histo histo-annees" role="img" aria-label="' + esc(aria) + '" style="--cols:' + chrono.length + '">' +
-    chrono.map(a => '<div><b>' + compte.get(a) + '</b><i class="' + (a === choisie ? 'top' : '') + '" style="height:' +
+    chrono.map(a => '<div data-barre="' + a + '"><b>' + compte.get(a) + '</b><i class="' + (a === choisie ? 'top' : '') + '" style="height:' +
       Math.max(2, Math.round(compte.get(a) / max * 130)) + 'px"></i></div>').join('') + '</div>' +
     '<div class="histo-axis histo-annees-axe" style="--cols:' + chrono.length + '">' +
-    chrono.map(a => '<button type="button" data-annee="' + a + '"' + (a === choisie ? ' aria-current="true"' : '') + '>' + a + '</button>').join('') + '</div>' +
+    chrono.map(a => '<button type="button" data-annee="' + a + '"' + (a === choisie ? ' aria-current="true"' : '') + '>' + a + '</button>').join('') + '</div></div></div>' +
     (sansDate ? '<p class="histo-note">' + sansDate + ' ' + pluriel(sansDate, 'album lu', 'albums lus') + ' sans date, comptés dans aucune année.</p>' : '') +
   '</section>';
 }
@@ -1196,23 +1203,39 @@ function pageBilan(series) {
   const demandee = Number(new URLSearchParams(location.search).get('annee'));
   let annee = annees.includes(demandee) ? demandee : (annees.includes(courante) ? courante : annees[0]);
 
+  // Le titre, la liste et le graphique sont construits une fois ; un changement d'année ne remplace
+  // que le contenu du bilan, pour garder le focus et le bandeau « Hors ligne » (BUG-05).
+  conteneur.innerHTML =
+    '<div class="bilan-tete"><h1 class="page-title" id="bilan-titre"></h1>' +
+    '<label class="reglage bilan-annee">Année <select id="choix-annee">' +
+      annees.map(a => '<option value="' + a + '">' + a + '</option>').join('') +
+    '</select></label></div>' +
+    '<div class="bilan-contenu" id="bilan-contenu"></div>' +
+    encart('Albums lus par année', () => anneesHistoHTML(lectures, annees, annee));
+  const choix = document.getElementById('choix-annee');
+  const boutons = [...conteneur.querySelectorAll('[data-annee]')];
+
   function afficher() {
     document.title = 'Mon année ' + annee + ' en BD — Bibliothèque BD d’Arnaud';
-    conteneur.innerHTML =
-      '<div class="bilan-tete"><h1 class="page-title">Mon année ' + annee + ' en BD</h1>' +
-      '<label class="reglage bilan-annee">Année <select id="choix-annee">' +
-        annees.map(a => '<option value="' + a + '"' + (a === annee ? ' selected' : '') + '>' + a + '</option>').join('') +
-      '</select></label></div>' +
-      encart('Bilan ' + annee, () => bilanHTML(bilanAnnee(series, lectures, annee))) +
-      encart('Albums lus par année', () => anneesHistoHTML(lectures, annees, annee));
-    document.getElementById('choix-annee').addEventListener('change', e => changer(Number(e.target.value)));
-    conteneur.querySelectorAll('[data-annee]').forEach(b => b.addEventListener('click', () => changer(Number(b.dataset.annee))));
+    document.getElementById('bilan-titre').textContent = 'Mon année ' + annee + ' en BD';
+    choix.value = String(annee);
+    document.getElementById('bilan-contenu').innerHTML = encart('Bilan ' + annee, () => bilanHTML(bilanAnnee(series, lectures, annee)));
+    conteneur.querySelectorAll('[data-barre] i').forEach(i => i.classList.toggle('top', i.parentElement.dataset.barre === String(annee)));
+    boutons.forEach(b => {
+      if (b.dataset.annee !== String(annee)) { b.removeAttribute('aria-current'); return; }
+      b.setAttribute('aria-current', 'true');
+      // Le graphique défile sur les petits écrans : on y garde l'année choisie visible.
+      const cadre = b.closest('.histo-defile');
+      cadre.scrollLeft += b.getBoundingClientRect().left - cadre.getBoundingClientRect().left - (cadre.clientWidth - b.offsetWidth) / 2;
+    });
   }
   function changer(a) {
     annee = a;
     history.replaceState(null, '', a === courante ? location.pathname : '?annee=' + a);
     afficher();
   }
+  choix.addEventListener('change', () => changer(Number(choix.value)));
+  boutons.forEach(b => b.addEventListener('click', () => changer(Number(b.dataset.annee))));
   afficher();
 }
 
