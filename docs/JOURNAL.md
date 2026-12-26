@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-26 — BUG-05 — Bilan : graphique des années lisible et cliquable sur téléphone (défilement), focus et bandeau gardés au changement d'année, impression complète et en couleurs claires ; « 100 % lus » seulement si tout est lu ; reste de CSS mort retiré (#134)
 - 2026-12-26 — BUG-04 — Mode hors ligne : une couverture refusée une fois est redemandée (ancien cache purgé), la copie locale s'affiche après 3 s sans réponse ou sur une erreur 5xx, un stockage plein ne fait plus perdre les données, polices dans leur propre cache (#133)
 - 2026-12-26 — INC-02 — Script de vérification : EAN à la clé fausse, recos au même titre, champ JSON en double et tome au-delà de `tomes_parus` refusés ; date du jour à l'heure de Paris ; actions GitHub en v7 (Node 24) (#132)
 - 2026-12-26 — OPT-09 — Demandes types (`data/` seulement) poussées directement sur `main` après vérification locale, PR pour tout le reste ; remplace OPT-06 et OPT-08 (#131)
