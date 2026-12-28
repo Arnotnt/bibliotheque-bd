@@ -35,10 +35,10 @@
   .rayons{--h:148px;--bande:62px;list-style:none;margin:22px 0 60px;padding:0 12px;display:flex;flex-wrap:wrap;gap:0 22px;
     background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--h) + 14px),var(--bois) 0 calc(var(--h) + 26px),var(--chant) 0 calc(var(--h) + 31px),transparent 0 calc(var(--h) + 31px + var(--bande)))}
   .rayons li{height:calc(var(--h) + 31px + var(--bande));padding-top:14px;min-width:112px}
-  .livres{height:var(--h);display:flex;align-items:flex-end;gap:1px}
+  .livres{height:var(--h);display:flex;align-items:flex-end;gap:1px;width:calc(109px + var(--n)*16px);max-width:100%}
   .livres .face{width:109px;height:var(--h);flex:none;color:#fff;display:flex;align-items:center;justify-content:center;font:900 30px 'Londrina Solid';position:relative;overflow:hidden}
   .livres .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .t{flex:0 1 13px;min-width:0;position:relative;height:calc(var(--h) - 4px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#fff;font:400 12px/1 'Londrina Solid'}
+  .t{flex:0 1 15px;min-width:0;position:relative;height:calc(var(--h) - 4px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#fff;font:400 12px/1 'Londrina Solid'}
   .t::before{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:currentColor;opacity:.55}
   .t.clair{color:var(--encre)}
   .t.lnp{background:none!important;border:2px solid var(--gris);color:var(--gris)}
@@ -73,7 +73,7 @@
     .outils{padding-top:16px;gap:10px}.outils input{min-width:0}.outils p{display:none}
     h2{font-size:29px;margin-top:22px}
     .vedettes{grid-template-columns:repeat(8,128px);overflow-x:auto;gap:12px;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}
-    .rayons{--h:124px;margin:18px -16px 40px;padding:0 16px;gap:0 14px}.livres .face{width:92px}.rayons li{min-width:92px;max-width:100%}.t{flex-basis:11px;font-size:10px}
+    .rayons{--h:124px;margin:18px -16px 40px;padding:0 16px;gap:0 14px}.livres{width:calc(92px + var(--n)*14px)}.livres .face{width:92px}.rayons li{min-width:92px;max-width:100%}.t{flex-basis:13px;font-size:10px}
     .une{grid-template-columns:132px 1fr;gap:18px;padding-top:22px;align-items:start}.une h1{font-size:42px}.une p{font-size:15px}
     .avis{grid-column:1/-1;margin-top:4px;gap:18px}.avis strong{font-size:78px}.avis q{font-size:18px}
     .tomes{grid-template-columns:repeat(3,1fr);gap:20px 12px;padding:0;margin-top:26px}
@@ -105,7 +105,7 @@
       const fond = teinte(s), clair = claire(fond) ? ' clair' : '';
       const vus = s.tomes.filter(t => t.statut !== 'manquant' || voulu(s));
       const tranches = vus.slice(1).map(t => '<span class="t ' + t.statut + clair + '" style="background:' + fond + '">' + t.tome + '</span>').join('');
-      return '<li><a href="' + lien(s) + '"><div class="livres"><div class="face" style="background:' + fond + '">' + esc(initiales(s.titre)) + img(s.couverture) + '</div>' + tranches + '</div>' +
+      return '<li><a href="' + lien(s) + '"><div class="livres" style="--n:' + (vus.length - 1) + '"><div class="face" style="background:' + fond + '">' + esc(initiales(s.titre)) + img(s.couverture) + '</div>' + tranches + '</div>' +
         '<div class="etiq"><b>' + esc(s.titre) + '</b><span>' + s.note + ' sur 10</span></div></a></li>';
     };
     document.body.innerHTML = entete + '<main class="c"><div class="outils"><input placeholder="Titre ou auteur" aria-label="Rechercher"><button>Filtrer et trier</button><p>67 séries, 313 albums</p></div>' +
