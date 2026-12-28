@@ -209,7 +209,7 @@ function barreHTML(s) {
 
 function noteBadgeHTML(note) {
   if (note == null) return '';
-  return '<span class="note-badge" aria-label="Note ' + note + ' sur 10">' + note + '/10</span>';
+  return '<span class="note-badge"><span class="sr-only">Note </span>' + note + '<span class="sr-only"> sur 10</span></span>';
 }
 
 /* ---------- Badges « regard » et « Terminée » (US-14) ---------- */
@@ -1136,7 +1136,11 @@ function bilanAnnee(series, lectures, annee) {
 function anneesHistoHTML(lectures, annees, choisie) {
   const compte = new Map(annees.map(a => [a, lectures.filter(l => l.annee === a).length]));
   const chrono = annees.slice().sort((a, b) => a - b);
-  const max = Math.max(1, ...compte.values());
+  // BUG-06 : une année hors norme (1990 : 95 albums) écraserait toutes les autres. Au-delà du double
+  // de la suivante, sa barre est plafonnée, coupée en pointillés, et une note le dit.
+  const [premier = 0, second = 0] = [...compte.values()].sort((a, b) => b - a);
+  const max = second && premier > 2 * second ? second * 1.15 : Math.max(1, premier);
+  const horsEchelle = chrono.filter(a => compte.get(a) > max);
   const sansDate = lectures.filter(l => !l.annee).length;
   const aria = 'Albums lus par année : ' + chrono.map(a => a + ' : ' + compte.get(a)).join(', ') + '.';
   return '<section class="panel panel-large" aria-labelledby="t-annees">' +
@@ -1144,10 +1148,11 @@ function anneesHistoHTML(lectures, annees, choisie) {
     '<p>D’après la date d’ajout ou de lecture de chaque album · cliquer sur une année pour voir son bilan</p></div></div>' +
     '<div class="histo-defile"><div class="histo-large" style="--cols:' + chrono.length + '">' +
     '<div class="histo histo-annees" role="img" aria-label="' + esc(aria) + '" style="--cols:' + chrono.length + '">' +
-    chrono.map(a => '<div data-barre="' + a + '"><b>' + compte.get(a) + '</b><i class="' + (a === choisie ? 'top' : '') + '" style="height:' +
-      Math.max(2, Math.round(compte.get(a) / max * 130)) + 'px"></i></div>').join('') + '</div>' +
+    chrono.map(a => '<div data-barre="' + a + '"><b>' + compte.get(a) + '</b><i class="' + (a === choisie ? 'top' : '') + (compte.get(a) > max ? ' coupee' : '') + '" style="height:' +
+      Math.max(2, Math.round(Math.min(1, compte.get(a) / max) * 130)) + 'px"></i></div>').join('') + '</div>' +
     '<div class="histo-axis histo-annees-axe" style="--cols:' + chrono.length + '">' +
     chrono.map(a => '<button type="button" data-annee="' + a + '"' + (a === choisie ? ' aria-current="true"' : '') + '>' + a + '</button>').join('') + '</div></div></div>' +
+    (horsEchelle.length ? '<p class="histo-note">Barre coupée, hors échelle : ' + horsEchelle.map(a => a + ' (' + compte.get(a) + ' albums)').join(', ') + '.</p>' : '') +
     (sansDate ? '<p class="histo-note">' + sansDate + ' ' + pluriel(sansDate, 'album lu', 'albums lus') + ' sans date, comptés dans aucune année.</p>' : '') +
   '</section>';
 }

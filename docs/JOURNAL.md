@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-29 — BUG-06 — Note en bas de la couverture (chiffre seul), titre du site entier, sous-titres et légende dégagés, année 1990 plafonnée dans le graphique du bilan, onglets courts sur téléphone (#PRNUM)
 - 2026-12-28 — OPT-10 — Claude fusionne lui-même ses PR quand l'Action `verifier` est verte ; l'accord du PO reste requis avant chaque ticket, et la veille mensuelle reste fusionnée par le PO (#138)
 - 2026-12-28 — US-35 — Un album acheté puis lu une année suivante prend sa date de lecture dans `date_ajout` et compte dans le bilan de cette année-là ; règle dans `CLAUDE.md` et la skill `ajout-bd` (#136)
 - 2026-12-26 — BUG-05 — Bilan : graphique des années lisible et cliquable sur téléphone (défilement), focus et bandeau gardés au changement d'année, impression complète et en couleurs claires ; « 100 % lus » seulement si tout est lu ; reste de CSS mort retiré (#134)
