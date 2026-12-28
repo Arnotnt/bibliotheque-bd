@@ -3,10 +3,10 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
-- 2026-12-29 — US-39 — Recommandations en rayon de librairie avec le mot du libraire, rejetées masquées par défaut (#PRNUM)
-- 2026-12-29 — US-38 — Tableau de bord compact : résumé en une phrase, tomes à acheter de face, notes et pile à lire en piles d'albums (#PRNUM)
-- 2026-12-29 — US-37 — Bilan : l'étagère de l'année en premier, graphique en piles aux couleurs des albums (#PRNUM)
-- 2026-12-29 — US-36 — Look « L'étagère » sur tout le site : étagère, cartes sur téléphone, page série, lampe du mode sombre, « On lit quoi ce soir ? » (#PRNUM)
+- 2026-12-29 — US-39 — Recommandations en rayon de librairie avec le mot du libraire, rejetées masquées par défaut (#145)
+- 2026-12-29 — US-38 — Tableau de bord compact : résumé en une phrase, tomes à acheter de face, notes et pile à lire en piles d'albums (#145)
+- 2026-12-29 — US-37 — Bilan : l'étagère de l'année en premier, graphique en piles aux couleurs des albums (#145)
+- 2026-12-29 — US-36 — Look « L'étagère » sur tout le site : étagère, cartes sur téléphone, page série, lampe du mode sombre, « On lit quoi ce soir ? » (#145)
 - 2026-12-29 — BUG-06 — Note en bas de la couverture (chiffre seul), titre du site entier, sous-titres et légende dégagés, année 1990 plafonnée dans le graphique du bilan, onglets courts sur téléphone (#144)
 - 2026-12-28 — OPT-10 — Claude fusionne lui-même ses PR quand l'Action `verifier` est verte ; l'accord du PO reste requis avant chaque ticket, et la veille mensuelle reste fusionnée par le PO (#138)
 - 2026-12-28 — US-35 — Un album acheté puis lu une année suivante prend sa date de lecture dans `date_ajout` et compte dans le bilan de cette année-là ; règle dans `CLAUDE.md` et la skill `ajout-bd` (#136)
