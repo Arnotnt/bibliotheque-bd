@@ -416,6 +416,7 @@ function installerTirage(seriesVisibles) {
     const titre = t.album && t.album.titre;
     boite.innerHTML = '<div class="tirage-livre face" style="' + teinteStyle(s) + '"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s, true) + '</div>' +
       '<div class="tirage-texte"><h2 id="tirage-titre">' + esc(s.titre) + '</h2>' +
+      '<p class="r-sur10">' + esc(auteursCourts(s.auteurs)) + (s.note != null ? '. ' + s.note + '\u00a0sur\u00a010' : '') + '</p>' +
       '<p>' + (s.parus > 1 ? 'Commencez par le tome ' + t.tome + (titre ? ', ' + esc(titre) : '') : 'Un album, une histoire complète') + '.</p>' +
       (s.avis ? '<p class="tirage-avis">' + esc(s.avis) + '</p>' : '') +
       '<div class="tirage-actions"><a class="btn-hasard" href="' + lienSerie(s) + '">Voir la série</a>' +

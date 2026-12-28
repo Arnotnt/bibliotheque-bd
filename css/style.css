@@ -115,7 +115,7 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .outils .toggle, .outils .btn-hasard { min-height: 48px; flex: none; }
 .btn-hasard { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 3px; background: #F4BE37; color: #17223B; font-family: var(--f-lettrage); font-size: 21px; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn-hasard[hidden] { display: none; }
-@media (max-width: 560px) { .outils { gap: 8px; } .outils .btn-hasard, .outils .toggle { padding: 6px 10px; } .outils .btn-hasard { font-size: 18px; } .outils input { padding-left: 38px; padding-right: 6px; } }
+@media (max-width: 560px) { .outils { gap: 8px; } .outils .btn-hasard, .outils .toggle { padding: 6px 10px; } .outils .btn-hasard { font-size: 18px; } .outils .search-field input { padding-left: 36px; padding-right: 4px; font-size: 16px; } .outils .search-field svg { left: 11px; } }
 .btn-hasard:hover { background: #FFD25E; }
 /* On lit quoi ce soir ? L'album tombe du rayon. */
 .tirage { width: min(640px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 2px; background: var(--surf); color: var(--ink); }
@@ -424,7 +424,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .page-title { margin: 0; font-weight: 900; font-size: clamp(38px, 6vw, 60px); line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
 .panel h2, .tomes-head h2, .auteur-section h2, .annonces h2 { font-weight: 900; font-size: 26px; line-height: 1.05; letter-spacing: 0.015em; text-transform: uppercase; }
 
-.phrase { margin: -6px 0 6px; max-width: 70ch; font-size: 19px; line-height: 1.5; }
+.phrase { margin: -6px 0 6px; max-width: 90ch; font-size: 19px; line-height: 1.5; }
 .phrase strong { font-family: var(--f-lettrage); font-weight: 900; font-size: 29px; line-height: 1; color: var(--rouge); }
 .phrase a { text-underline-offset: 3px; }
 
@@ -607,14 +607,14 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 .envies { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 30px 0; }
 /* Une série : ses tomes à acheter de face, posés sur une planche (US-33, US-38). */
 .envies { align-items: flex-start; }
-.envie { width: calc(var(--n) * 118px + 14px); min-width: 190px; max-width: 100%; }
+.envie { width: calc(var(--n) * 118px + 22px); min-width: 190px; max-width: 100%; }
 .envie-tete { min-height: 64px; display: flex; flex-direction: column; justify-content: flex-end; padding-right: 12px; }
 .envie h3 { margin: 0; font-size: 21px; line-height: 1.05; }
 .envie h3 a { text-decoration: none; }
 .envie h3 a:hover { text-decoration: underline; }
 .envie .auteurs { margin: 2px 0 0; font-size: 13px; color: var(--ink2); }
 /* Fiches des tomes à acheter : couverture, numéro, titre et EAN à montrer au libraire. */
-.envie .fiches { list-style: none; margin: 8px 0 0; padding: 0 7px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 14px; }
+.envie .fiches { list-style: none; margin: 8px 0 0; padding: 0 7px; display: grid; grid-template-columns: repeat(auto-fill, 104px); gap: 20px 14px; }
 .fiche { display: flex; flex-direction: column; min-width: 0; max-width: 130px; }
 .fiche .vignette .cell { font-size: 34px; }
 .fiche .num { font-size: 13px; color: var(--ink2); }
