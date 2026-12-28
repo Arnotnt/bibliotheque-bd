@@ -498,8 +498,8 @@ function pageCollection(series) {
     boutonSuivies.setAttribute('aria-pressed', String(suivies));
     reinit.hidden = reglagesParDefaut();
     const actifs = [choixRegard.value !== 'toutes', genre, choixTri.value !== 'titre', suivies].filter(Boolean).length;
-    document.getElementById('nb-reglages').innerHTML = actifs ? ' (' + actifs + '<span class="sr-only"> ' + pluriel(actifs, 'réglage actif', 'réglages actifs') + '</span>)' : '';
-    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ', ' + resultats.reduce((n, s) => n + s.possedes, 0) + ' albums, ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle;
+    document.getElementById('nb-reglages').innerHTML = actifs ? '<span class="sr-only">, </span>' + actifs + '<span class="sr-only"> ' + pluriel(actifs, 'réglage actif', 'réglages actifs') + '</span>' : '';
+    compteur.innerHTML = resultats.length + ' ' + pluriel(resultats.length, 'série') + ', ' + resultats.reduce((n, s) => n + s.possedes, 0) + ' albums<span class="long">, ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle + '</span>';
     liste.innerHTML = resultats.map(vue === 'etagere' ? s => rayonHTML(s) : s => carteHTML(s, { grand: vue === 'couvertures' && s.note === 10 })).join('');
     liste.hidden = resultats.length === 0;
     vide.hidden = resultats.length > 0;

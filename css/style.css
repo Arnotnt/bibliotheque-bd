@@ -1,6 +1,6 @@
 /* Bibliothèque BD d'Arnaud — look « L'étagère » (US-36), charte : docs/mockups/README.md
    Un mur clair, des rayons en bois, les couvertures de face : aplats francs, un trait bleu nuit,
-   ni ombre ni trame. Les couvertures sont le décor, tout le reste se tait. */
+   pas de trame, une seule ombre : celle des planches. Les couvertures sont le décor, tout le reste se tait. */
 
 :root {
   --bg: #DDE6E3; --surf: #FFFFFF; --surf2: #C9D7D4;
@@ -10,7 +10,7 @@
   --miss: #AD2A18; --misstint: #F9E1DC;
   --cover: #B9C8C6; --covertxt: #2F3C55;
   --jaune: #F4BE37; --rouge: #B92F1C; --onrouge: #FFFFFF; --cyan: #2C7DA0;
-  --bois: #C58A4A; --chant: #8F5E2B; --bandeau: #17223B;
+  --arete: #E9C08E; --bois: #C99559; --chant: #97683A; --ombre: rgb(23 34 59 / .2); --bandeau: #17223B;
   color-scheme: light;
 }
 
@@ -23,12 +23,14 @@
   --miss: #F59C8A; --misstint: #4A2A2A;
   --cover: #33415E; --covertxt: #D5DCE6;
   --jaune: #F4BE37; --rouge: #F08A74; --onrouge: #17223B; --cyan: #7CC4E0;
-  --bois: #9A6632; --chant: #63401C; --bandeau: #0E1524;
+  --arete: #C79560; --bois: #9A6A3A; --chant: #5E3E1F; --ombre: rgb(4 8 18 / .5); --bandeau: #0E1524;
   color-scheme: dark;
 } }
 
 :root {
-  --encre: 2px solid var(--ink);
+  --encre: 2px solid var(--ink); --rond: 999px;
+  /* La planche : arête claire, bois, chant, puis son ombre sur le mur (US-41). Toujours 19 px de haut. */
+  --planche: linear-gradient(var(--arete) 0 1px, var(--bois) 0 6px, var(--chant) 0 8px, var(--ombre) 0, transparent 18px);
   --f-lettrage: 'Londrina Solid', Impact, sans-serif; --f-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --hatch: repeating-linear-gradient(135deg, var(--miss) 0 1.5px, var(--misstint) 1.5px 4px);
 }
@@ -87,7 +89,7 @@ a { color: inherit; }
 .main-nav a[aria-current] { border-bottom-color: #F4BE37; font-weight: 700; }
 .theme-toggle {
   order: 2; flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-  border: 0; border-radius: 3px; background: none; color: #FFFFFF; cursor: pointer;
+  border: 0; border-radius: 50%; background: none; color: #FFFFFF; cursor: pointer;
 }
 .theme-toggle:hover { background: #33415E; }
 .theme-toggle .icon-sun { display: none; }
@@ -113,10 +115,19 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 /* ---------- Recherche et filtres ---------- */
 .outils { display: flex; align-items: center; gap: 12px; }
 .outils .toggle, .outils .btn-hasard { min-height: 48px; flex: none; }
-.btn-hasard { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 3px; background: #F4BE37; color: #17223B; font-family: var(--f-lettrage); font-size: 21px; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn-hasard { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 8px; padding: 4px 20px 4px 16px; border: 0; border-radius: var(--rond); background: #F4BE37; color: #17223B; font-family: var(--f-lettrage); font-size: 21px; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn-hasard[hidden] { display: none; }
-@media (max-width: 560px) { .outils { gap: 8px; } .outils .btn-hasard, .outils .toggle { padding: 6px 10px; } .outils .btn-hasard { font-size: 18px; } .outils .search-field input { padding-left: 36px; padding-right: 4px; font-size: 16px; } .outils .search-field svg { left: 11px; } }
+#nb-reglages:not(:empty) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--rouge); color: var(--onrouge); font-size: 13px; line-height: 22px; text-align: center; }
+@media (max-width: 700px) {
+  .outils { gap: 8px; }
+  .outils .toggle { position: relative; width: 48px; padding: 0; justify-content: center; }
+  .outils .libelle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .outils #nb-reglages:not(:empty) { position: absolute; top: -4px; right: -4px; }
+  .outils .btn-hasard { padding: 4px 16px 4px 12px; font-size: 19px; }
+  .outils .search-field input { padding-left: 42px; padding-right: 8px; font-size: 16px; }
+}
 .btn-hasard:hover { background: #FFD25E; }
+@media (max-width: 385px) { .outils .btn-hasard { padding: 4px 14px; } .outils .btn-hasard svg { display: none; } }
 /* On lit quoi ce soir ? L'album tombe du rayon. */
 .tirage { width: min(640px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 2px; background: var(--surf); color: var(--ink); }
 .tirage[open] { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
@@ -139,24 +150,27 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
   .rayon:hover .face, .rayon:focus-visible .face { transform: translateY(-10px); }
 }
 .search-field { position: relative; flex: 1 1 auto; max-width: 480px; min-width: 0; }
-.search-field svg { position: absolute; left: 14px; top: 14px; color: var(--ink2); pointer-events: none; }
+.search-field svg { position: absolute; left: 15px; top: 14px; color: var(--ink2); pointer-events: none; }
 .search-field input {
   width: 100%; height: 48px; padding: 0 12px 0 44px;
-  border: var(--encre); border-radius: 3px;
+  border: 0; border-radius: var(--rond);
   background: var(--surf); color: var(--ink); font: inherit; font-size: 17px;
 }
 .search-field input:focus { outline: none; box-shadow: 0 0 0 4px var(--cyan); }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: -6px -16px 0; padding: 6px 16px; } /* anneau de focus non rogné (US-34) */
 .chips button {
-  flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 3px;
-  border: 2px solid var(--ink); background: var(--surf); color: var(--ink);
-  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  position: relative; flex: 0 0 auto; min-height: 38px; padding: 0 15px; border-radius: var(--rond);
+  border: 0; background: var(--surf); color: var(--ink);
+  font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap;
 }
-.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chips button::before { content: ""; position: absolute; inset: -3px 0; } /* zone à toucher de 44 px */
+.chips { scrollbar-width: none; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+@media (hover: hover) { .chips button:not([aria-pressed="true"]):hover, .toggle:hover, .btn-print:hover, .vues button:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--surf2); } }
 
 /* Tiroir « Filtrer et trier » : regard, genre, tri, suivies (US-36) */
-.tiroir { padding: 14px 16px 16px; background: var(--surf); border-radius: 3px; }
+.tiroir { padding: 14px 16px 16px; background: var(--surf); border-radius: 18px; }
 .ligne-compte { display: flex; align-items: center; gap: 8px 16px; }
 .ligne-compte .count { min-width: 0; }
 .ligne-compte .vues { flex: none; }
@@ -165,7 +179,7 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .reglages { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
 .reglage { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink2); }
 .reglage select {
-  min-height: 44px; padding: 0 36px 0 12px; border-radius: 4px; border: 2px solid var(--ink);
+  min-height: 44px; padding: 0 36px 0 12px; border-radius: 14px; border: 0;
   background: var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2317223B' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
   color: var(--ink); font: inherit; font-size: 15px; font-weight: 400; appearance: none; cursor: pointer;
 }
@@ -173,32 +187,36 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 :root[data-theme="dark"] .reglage select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23EEF2F0' stroke-width='2'/%3E%3C/svg%3E");
 }
+@media (max-width: 560px) { .tiroir { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .tiroir .reglage select { width: 100%; padding: 0 26px 0 12px; background-position: right 10px center; font-size: 14px; } .tiroir .toggle { padding: 0 12px; justify-content: center; align-self: end; white-space: nowrap; font-size: 14px; } }
 .toggle {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 4px;
-  border: 2px solid var(--ink); background: var(--surf); color: var(--ink);
-  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--rond);
+  border: 0; background: var(--surf); color: var(--ink);
+  font: inherit; font-size: 15px; cursor: pointer;
 }
-.toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.toggle[aria-pressed="true"], .toggle[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+/* Posés sur un encart blanc : la couleur du mur. */
+.tiroir .toggle:not([aria-pressed="true"]), .tirage .toggle, .btn-print, .tiroir .reglage select { background-color: var(--bg); }
 /* Cartes / Couvertures (US-20) */
-.vues { display: inline-flex; margin-left: auto; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.vues { display: inline-flex; margin-left: auto; padding: 3px; border-radius: var(--rond); background: var(--surf); }
 .vues button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0;
-  background: var(--surf); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--rond); position: relative;
+  background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
 }
-.vues button + button { border-left: 2px solid var(--ink); }
+.vues button::before { content: ""; position: absolute; inset: -3px 0; }
 @media (max-width: 860px) { .vues .vue-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); } .vues button { padding: 0 13px; } }
 .vues button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 .tag-genre { color: var(--ink); text-decoration: none; }
 .tag-genre:hover { border-color: var(--ink2); text-decoration: underline; }
 .lien-reinit {
+  white-space: nowrap;
   min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink);
   font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer;
 }
 
 .btn-primary {
-  margin-top: 6px; min-height: 44px; padding: 0 20px; border-radius: 4px;
-  border: 2px solid var(--ink); background: var(--rouge); color: var(--onrouge);
+  margin-top: 6px; min-height: 44px; padding: 0 22px; border-radius: var(--rond);
+  border: 0; background: var(--rouge); color: var(--onrouge);
   font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
   display: inline-flex; align-items: center; text-decoration: none;
 }
@@ -233,9 +251,9 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .vedettes {
   list-style: none; margin: 16px 0 0; padding: 4px 12px 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr);
   gap: 16px; align-items: end; overflow-x: auto; scrollbar-width: thin;
-  background: linear-gradient(var(--bois), var(--bois)) 0 calc(100% - 5px) / 100% 14px no-repeat, linear-gradient(var(--chant), var(--chant)) 0 100% / 100% 5px no-repeat;
+  background: var(--planche) 0 100% / 100% 19px no-repeat;
 }
-.vedettes a { display: block; text-decoration: none; padding-bottom: 19px; }
+.vedettes a { position: relative; display: block; text-decoration: none; padding-bottom: 19px; }
 .vedettes .face { aspect-ratio: 3 / 4; }
 /* Des albums de tailles différentes, comme sur une vraie étagère. */
 .vedettes li:nth-child(3n+2) .face { aspect-ratio: 3 / 4.25; }
@@ -245,8 +263,8 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
   --h: 148px; --l: 109px; --t: 15px; --bande: 74px;
   display: flex; flex-wrap: wrap; gap: 0 22px; padding: 0 12px;
   /* Une planche sous chaque rangée : la hauteur des rangées est fixe, le motif se répète avec elles. */
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--h) + 14px), var(--bois) 0 calc(var(--h) + 28px),
-    var(--chant) 0 calc(var(--h) + 33px), transparent 0 calc(var(--h) + 33px + var(--bande)));
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--h) + 14px), var(--arete) 0 calc(var(--h) + 15px), var(--bois) 0 calc(var(--h) + 20px),
+    var(--chant) 0 calc(var(--h) + 22px), var(--ombre) 0, transparent calc(var(--h) + 32px) calc(var(--h) + 33px + var(--bande)));
 }
 .rayons li { height: calc(var(--h) + 33px + var(--bande)); min-width: var(--l); max-width: 100%; }
 .rayon { display: block; height: 100%; padding-top: 14px; text-decoration: none; color: var(--ink); }
@@ -303,7 +321,7 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 /* Badges « regard » (US-14) et coup de cœur (US-26) : icône + libellé. */
 .card-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .badge-regard {
-  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px 2px 6px; border-radius: 3px;
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 9px 2px 7px; border-radius: var(--rond);
   background: var(--surf2); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap;
 }
 .badge-regard svg { width: 14px; height: 14px; flex: none; }
@@ -345,7 +363,7 @@ main.page-serie { padding-top: 8px; }
 .serie-title p { margin: 0 0 4px; font-size: 18px; }
 .serie-title .editeur { color: var(--ink2); font-size: 16px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tag { padding: 3px 10px; border-radius: 3px; background: var(--surf); font-size: 13px; }
+.tag { padding: 4px 12px; border-radius: var(--rond); background: var(--surf); font-size: 13px; }
 .tag-statut { background: var(--ink); color: var(--bg); font-weight: 700; }
 .serie-avis { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
@@ -383,7 +401,7 @@ main.page-serie { padding-top: 8px; }
 .tomes-list { list-style: none; margin: 0; padding: 0 8px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 26px 16px; }
 .tome-row { display: flex; flex-direction: column; min-width: 0; }
 .tome-titre { padding: 0 2px; font-size: 14px; line-height: 1.25; }
-.tome-titre::before { content: ""; display: block; height: 19px; margin: 0 -10px 11px; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0); }
+.tome-titre::before { content: ""; display: block; height: 19px; margin: 0 -10px 11px; background: var(--planche); }
 .tome-titre .num { display: block; font-size: 13px; color: var(--ink2); }
 .tome-titre strong { font-family: var(--f-lettrage); font-weight: 400; font-size: 18px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tome-tag { display: flex; align-items: center; gap: 5px; margin: 3px 2px 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
@@ -499,7 +517,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .dos li:nth-child(3n+2) { margin: 0 0 0 5px; }
 .dos li:nth-child(5n+3) { margin: 0 7px 0 2px; }
 .dos a:hover, .dos a:focus-visible { transform: translateX(6px); text-decoration: underline; }
-.dos-alire { margin-top: auto; padding-bottom: 19px; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0) 0 100% / 100% 19px no-repeat; }
+.dos-alire { margin-top: auto; padding-bottom: 19px; background: var(--planche) 0 100% / 100% 19px no-repeat; }
 .dos-alire li { width: min(88%, 300px); align-self: center; }
 .dos-alire a { position: relative; height: 34px; font-size: 19px; padding-left: 18px; overflow: visible; }
 .dos-alire a::after { content: ""; position: absolute; right: -16px; top: 11px; width: 34px; height: 10px; background: var(--rouge); clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%); }
@@ -507,7 +525,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 @media (min-width: 861px) { .panneau-notes .piles { margin-top: -62px; } }
 .pile-note { display: flex; flex-direction: column; min-width: 0; }
 .pile-nb { text-align: center; font-size: 13px; color: var(--ink2); padding-bottom: 4px; }
-.pile-note > strong { margin: 0 -5px; padding-top: 25px; text-align: center; font-family: var(--f-lettrage); font-weight: 900; font-size: 28px; line-height: 1.1; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0) 0 0 / 100% 19px no-repeat; }
+.pile-note > strong { margin: 0 -5px; padding-top: 25px; text-align: center; font-family: var(--f-lettrage); font-weight: 900; font-size: 28px; line-height: 1.1; background: var(--planche) 0 0 / 100% 19px no-repeat; }
 .pile-note.vide > strong { color: var(--ink2); }
 @media (max-width: 860px) {
   .piles { gap: 0 4px; }
@@ -535,9 +553,8 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .gouts-barres .g-val strong { font-size: 16px; color: var(--read); }
 .gouts-regards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .gouts-regards a {
-  display: flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 8px 12px; border-radius: 3px;
-  background: var(--surf2); color: var(--ink); text-decoration: none; font-size: 15px;
-  border: 2px solid var(--ink);
+  display: flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: var(--rond);
+  background: var(--bg); color: var(--ink); text-decoration: none; font-size: 15px;
 }
 .gouts-regards strong { font-size: 20px; }
 
@@ -550,7 +567,7 @@ main.page-reco { padding-top: 20px; }
   position: relative; align-self: center; width: 176px; aspect-ratio: 3 / 4; padding: 18px 14px 14px; margin-bottom: 5px;
   display: flex; flex-direction: column; justify-content: space-between; background: var(--teinte); color: var(--sur-teinte);
 }
-.reco-livre::after { content: ""; position: absolute; z-index: -1; top: 100%; left: -50vw; right: -50vw; height: 19px; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0); }
+.reco-livre::after { content: ""; position: absolute; z-index: -1; top: 100%; left: -50vw; right: -50vw; height: 19px; background: var(--planche); }
 .reco-list { position: relative; z-index: 0; overflow: clip; padding-bottom: 8px; }
 .reco-livre h2 { margin: 0; font-weight: 900; font-size: 32px; line-height: .98; overflow-wrap: anywhere; }
 .reco-livre p { margin: 0; font-size: 13px; line-height: 1.25; }
@@ -561,7 +578,7 @@ main.page-reco { padding-top: 20px; }
 .reco-pourquoi { margin: 0; font-family: 'Patrick Hand', var(--f-texte); font-size: 19px; line-height: 1.3; }
 .reco-liees { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .reco-liees span:first-child { color: var(--ink2); width: 100%; }
-.reco-liees a { padding: 3px 10px; background: var(--surf); color: var(--ink); text-decoration: none; }
+.reco-liees a { padding: 4px 12px; border-radius: 16px; background: var(--surf); color: var(--ink); text-decoration: none; }
 .reco-liees a:hover { text-decoration: underline; }
 .reco-liees .r-note { font-weight: 700; color: var(--read); }
 .reco-meta { margin: 0; font-size: 14px; color: var(--ink2); }
@@ -574,7 +591,7 @@ main.page-reco { padding-top: 20px; }
 .statut-rejete .reco-statut { color: var(--ink2); }
 /* BUG-03 : reco visée par un lien « reco.html#reco-<id> » (depuis « À acheter »). */
 .reco-ciblee .reco-mot { outline: 4px solid var(--jaune); outline-offset: 3px; }
-.rayon-vide { grid-column: 1 / -1; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0) 0 100% / 100% 19px no-repeat; padding-bottom: 47px; }
+.rayon-vide { grid-column: 1 / -1; background: var(--planche) 0 100% / 100% 19px no-repeat; padding-bottom: 47px; }
 
 /* ---------- Page auteur (auteur.html, US-19) ---------- */
 main.page-auteur { padding-top: 8px; gap: 18px; }
@@ -597,8 +614,8 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 .achats:not(:has(.envies-options input:checked)) .groupe-titre { display: none; }
 .envie .note-reco { background: var(--readtint); color: var(--read); }
 .btn-print {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 4px;
-  border: 2px solid var(--ink); background: var(--surf); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--rond);
+  border: 0; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
 }
 .groupe-envies { display: flex; flex-direction: column; gap: 8px; }
 .groupe-titre { margin: 8px 0 0; font-size: 20px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -617,7 +634,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 .fiche { display: flex; flex-direction: column; min-width: 0; max-width: 130px; }
 .fiche .vignette .cell { font-size: 34px; }
 .fiche .num { font-size: 13px; color: var(--ink2); }
-.fiche .num::before { content: ""; display: block; height: 19px; margin: 0 -7px 9px; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0); }
+.fiche .num::before { content: ""; display: block; height: 19px; margin: 0 -7px 9px; background: var(--planche); }
 .fiche > * { flex-shrink: 0; }
 .fiche .titre { font-family: var(--f-lettrage); font-size: 17px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fiche .ean { margin-top: 3px; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: -.2px; white-space: nowrap; }
@@ -625,7 +642,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 /* Une seule planche continue sous toutes les séries d'une rangée. */
 @media screen and (min-width: 521px) {
   .envie { flex-grow: 1; }
-  .envie .fiches { grid-auto-rows: 272px; gap: 14px; background: repeating-linear-gradient(transparent 0 139px, var(--bois) 0 153px, var(--chant) 0 158px, transparent 0 286px); }
+  .envie .fiches { grid-auto-rows: 272px; gap: 14px; background: repeating-linear-gradient(transparent 0 139px, var(--arete) 0 140px, var(--bois) 0 145px, var(--chant) 0 147px, var(--ombre) 0, transparent 157px 286px); }
   .fiche .vignette { flex: none; height: 139px; aspect-ratio: auto; }
   .fiche .num::before { background: none; }
 }
