@@ -443,6 +443,26 @@ def verifier_fichier_couvertures(f, series_par_id):
             erreur(f, f"« {sid} » : URL « {url} » invalide (https:// attendu)")
 
 
+def verifier_teintes(series_par_id):
+    """US-36 : { serie_id: "#RRGGBB" }, couleur des tranches sur l'étagère (facultatif par série)."""
+    f = "teintes.json"
+    if not (DATA / f).exists():
+        return
+    try:
+        teintes = lire_json(f, (DATA / f).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        erreur(f, f"JSON invalide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}")
+        return
+    if not isinstance(teintes, dict):
+        erreur(f, "le contenu doit être un objet { serie_id: couleur }")
+        return
+    for sid, teinte in teintes.items():
+        if sid not in series_par_id:
+            erreur(f, f"« {sid} » absent de series.json")
+        if not isinstance(teinte, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", teinte):
+            erreur(f, f"« {sid} » : couleur « {teinte} » invalide (#RRGGBB attendu)")
+
+
 def verifier_couvertures(series_par_id, albums):
     """US-12, US-15 : surcharges manuelles et fichier généré, cohérents entre eux."""
     verifier_fichier_couvertures("couvertures_manuelles.json", series_par_id)
@@ -611,6 +631,7 @@ def main():
         proteger("reco.json", verifier_reco, recos, series_par_id)
     if albums is not None and series is not None:
         verifier_couvertures(series_par_id, albums)
+        verifier_teintes(series_par_id)
         verifier_couvertures_tomes(series_par_id, albums)
     version = verifier_versions_statiques()
     verifier_service_worker(version)

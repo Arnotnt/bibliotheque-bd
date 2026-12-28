@@ -15,6 +15,7 @@ Maquettes réalisées dans Claude Design et validées par Arnaud le 2026-11-14.
 | 7. Thème « Planche » (validé le 2026-11-15, appliqué) | toutes les pages | [`07-theme-planche.css`](source/07-theme-planche.css) (surcouche chargée après `css/style.css`) | captures : [collection](07-planche-collection.png), [série Blacksad](07-planche-serie-blacksad.png), [tableau de bord sombre](07-planche-tableau-sombre.png), [mobile](07-planche-mobile.png) | US-27 |
 | 8. Couverture de chaque tome (validée le 2026-11-30, appliquée) | `serie.html`, `stats.html` (À acheter) | [`08-couvertures-tomes.css`](source/08-couvertures-tomes.css) + [`08-couvertures-tomes.js`](source/08-couvertures-tomes.js) (surcouche chargée après `js/app.js`, sur une copie du site) | captures : [page série Undertaker](08-tomes-serie.png) (tomes en cartes, 4 par ligne), [page série mobile](08-tomes-serie-mobile.png) (3 par ligne), [à acheter](08-tomes-achats.png), [à acheter mobile](08-tomes-achats-mobile.png) | US-33 |
 | 9. Accessibilité du thème (appliqué, sans maquette) | `reco.html` | — | captures avant/après des recos rejetées : [clair avant](09-rejetees-avant.png), [clair après](09-rejetees-apres.png), [sombre avant](09-rejetees-avant-sombre.png), [sombre après](09-rejetees-apres-sombre.png) | US-34 |
+| 10. Look « L'étagère » (validé le 2026-12-29, appliqué) | toutes les pages | [`10-look-etagere.js`](source/10-look-etagere.js) (accueil et page série ; les autres pages ont été maquettées directement dans le site) | [accueil](10-etagere-accueil.png) · [page série](10-etagere-serie.png) · [téléphone](10-etagere-telephone.png) · [mode sombre](10-etagere-sombre.jpg) · [tirage au sort](10-etagere-tirage.jpg) · [tableau de bord](10-etagere-tableau.jpg) · [notes en piles](10-etagere-notes.jpg) · [bilan](10-etagere-bilan.jpg) · [recommandations (statuts fictifs)](10-etagere-recos.jpg) | US-36, US-37, US-38, US-39 |
 
 ### Captures (desktop, mode clair)
 
@@ -26,50 +27,52 @@ Les autres variantes (mobile, sombre, aucun résultat, Undertaker) sont sur le c
 
 ## Charte
 
-Depuis le 2026-11-15, le site applique le **thème « Planche »** (US-27, ton comics validé par Arnaud) : chaque écran est une planche de BD.
-Captures et source de la maquette : ligne 7 du tableau ci-dessus.
+Depuis le 2026-12-29, le site applique le look **« L'étagère »** (US-36 à US-39), qui remplace le thème « Planche » (US-27). Le PO veut un site ludique, pour lui et sa famille. Captures : ligne 10 du tableau ci-dessus. Les descriptions d'écrans plus bas datent des premières maquettes : en cas d'écart, la ligne 10 fait foi.
 
-### Codes graphiques « Planche »
-- **Papier tramé** : fond `--bg` couvert de points (`--trame`, 9 px), comme les points Ben-Day des vieux albums. Pas de trame à l'impression.
-- **Trait encré** : bordures `--ink` de 2 à 3 px (`--encre`), coins quasi droits (2–4 px), **ombres portées dures** (`--ombre` 4 px, `--ombre-s` 3 px), aucun flou.
-- **En-tête façon couverture** : bandeau jaune tramé de rouge, identique en clair et en sombre ; titre en Bangers blanc cerné de noir, légèrement penché ; statistiques dans un **cartouche** de récitatif ; onglets en petites cases, l'onglet actif noir sur jaune.
-- **Cartouches** jaunes pour les titres de page et de section (`.page-title`, `.panel h2`, `.tomes-head h2`…).
-- **Cases** : les cartes série sont un peu de travers (−0,6° / +0,5°) et se redressent au survol ; aucune rotation avec `prefers-reduced-motion: reduce`.
-- **Note en explosion** jaune (SVG en fond) sur la couverture ; sur la page série, grande note rouge et **avis dans une bulle** avec sa pointe.
-- **Recherche en bulle** de dialogue. Bouton ou filtre actif : fond `--rouge`, texte `--onrouge`.
+### Principes
+- Les couvertures sont le décor, tout le reste se tait : aplats francs, coins quasi droits, ni trame ni ombre portée.
+- **Planche en bois** sous tout ce qui est un album (`--bois`, `--chant`). Une série = une couverture de face, puis la **tranche** de chaque autre tome.
+- **Couleur des tranches** : `data/teintes.json`, relevée sur la couverture ; couleur de repli stable si la série n'y est pas. Texte blanc ou encre selon la luminance.
+- **Accueil** : étagère par défaut sur écran large (700 px et plus), cartes sur téléphone ; un bouton change de vue et le choix est retenu sur l'appareil. Les séries notées 10 sont en haut.
+- **On lit quoi ce soir ?** : tire un album possédé parmi les séries affichées, de préférence notées 7 ou plus.
+- **Piles** : les notes et la pile à lire sont des albums couchés ; dans le bilan, chaque barre est une pile aux couleurs des albums lus.
+- **Recommandations** : l'album sur sa planche, le mot du libraire (Patrick Hand) scotché dessous ; rejetées masquées par défaut.
+- **Mode sombre** : une lampe éclaire l'étagère depuis l'en-tête.
+- Mouvements seulement en réponse à une action, coupés avec `prefers-reduced-motion: reduce`.
 
 ### Typographie (Google Fonts)
-- Lettrage : **Bangers** 400 (titre du site, titres de page et de série, note, chiffres clés, initiales de couverture).
-- Titres de section et de carte : **Comic Neue** 700, souvent en capitales.
-- Texte : **Atkinson Hyperlegible** 400/700, 16 px, interligne 1.45. Libellés secondaires 13–14 px. Inchangé pour la lisibilité.
+- Titres, chiffres, tranches : **Londrina Solid** 400/900.
+- Texte : **Atkinson Hyperlegible** 400/700, 16 px, interligne 1.45.
+- Écriture à la main (mot du libraire, avis du tirage) : **Patrick Hand**.
 
 ### Couleurs (variables CSS, clair / sombre)
 
 | Variable | Rôle | Clair | Sombre |
 |---|---|---|---|
-| `--bg` | fond de page | `#F3EAD3` | `#14171F` |
-| `--surf` | cartes, en-tête | `#FFFDF5` | `#1E2230` |
-| `--surf2` | fond de barre, bouton thème | `#F7E7B5` | `#2A2F40` |
-| `--line` | bordures | `#1B1B1B` | `#F2EADD` |
-| `--ink` | texte | `#1B1B1B` | `#F2EADD` |
-| `--ink2` | texte secondaire | `#4A4339` | `#BDB4A6` |
-| `--own` | **possédé** | `#6B4A2F` | `#D6B38E` |
-| `--read` | **lu** | `#2C5F8F` | `#8DB8E6` |
-| `--onread` | texte sur `--read` | `#FFFFFF` | `#10202F` |
-| `--readtint` | fond « lu, non possédé » | `#DDE8F3` | `#1F3247` |
-| `--toread` | **à lire** | `#E3A43A` | `#E9B455` |
-| `--ontoread` | texte sur `--toread` | `#2B2119` | `#1A1612` |
-| `--toreadtxt` | texte « à lire » | `#875810` | `#F0C470` |
-| `--toreadtint` | fond « à lire » | `#F7EAD0` | `#3A2D17` |
-| `--miss` | **manquant** | `#A8352A` | `#EE8270` |
-| `--misstint` | fond « manquant » | `#F5DDD7` | `#47231D` |
-| `--cover` | couverture par défaut | `#E4D8C3` | `#2A2F40` |
-| `--covertxt` | initiales sur couverture | `#5A4E40` | `#BDB4A6` |
-| `--jaune` | bandeau, cartouches, explosion de note | `#FFD23F` | `#FFC930` |
-| `--rouge` | filtre ou bouton actif, grande note, coup de cœur | `#D02C20` | `#FF6A5A` |
-| `--onrouge` | texte sur `--rouge` | `#FFFFFF` | `#1B1B1B` |
-| `--cyan` | anneau de focus de la recherche | `#2FA4D9` | `#5BC2EE` |
-| `--trame` | points du papier | `rgba(27,27,27,.10)` | `rgba(242,234,221,.07)` |
+| `--bg` | mur (fond de page) | `#DDE6E3` | `#1A2438` |
+| `--surf` | cartes, encarts | `#FFFFFF` | `#24304A` |
+| `--surf2` | fond de barre | `#C9D7D4` | `#33415E` |
+| `--ink` | texte, trait | `#17223B` | `#EEF2F0` |
+| `--ink2` | texte secondaire | `#46526B` | `#B4BFD0` |
+| `--own` | **possédé** | `#74481C` | `#DDB184` |
+| `--read` | **lu** | `#1D5F73` | `#86C8DA` |
+| `--onread` | texte sur `--read` | `#FFFFFF` | `#0E1A28` |
+| `--readtint` | fond « lu, non possédé » | `#D3E6EA` | `#21465A` |
+| `--toread` | **à lire** | `#F4BE37` | `#F4BE37` |
+| `--ontoread` | texte sur `--toread` | `#17223B` | `#17223B` |
+| `--toreadtxt` | texte « à lire » | `#6F4B00` | `#F4C95A` |
+| `--toreadtint` | fond « à lire » | `#FCEFCB` | `#443A1C` |
+| `--miss` | **manquant** | `#AD2A18` | `#F59C8A` |
+| `--misstint` | fond « manquant » | `#F9E1DC` | `#4A2A2A` |
+| `--cover` | couverture par défaut | `#B9C8C6` | `#33415E` |
+| `--covertxt` | initiales par défaut | `#2F3C55` | `#D5DCE6` |
+| `--jaune` | onglet actif, bouton du tirage | `#F4BE37` | `#F4BE37` |
+| `--rouge` | notes, chiffres, marque-page | `#B92F1C` | `#F08A74` |
+| `--onrouge` | texte sur `--rouge` | `#FFFFFF` | `#17223B` |
+| `--cyan` | anneau de focus de la recherche | `#2C7DA0` | `#7CC4E0` |
+| `--bois` | planche | `#C58A4A` | `#9A6632` |
+| `--chant` | chant de la planche | `#8F5E2B` | `#63401C` |
+| `--bandeau` | en-tête et pied de page | `#17223B` | `#0E1524` |
 
 ### Codes visuels des statuts (légende commune aux écrans)
 - **Possédé · lu** : plein `--read`.
