@@ -64,7 +64,7 @@ Chaque issue porte exactement un label type, un epic, une priorité et une estim
 index.html          accueil : trois vues (étagère sur ordinateur, cartes sur téléphone, couvertures), filtres, recherche, tirage au sort (US-36)
 serie.html          détail d'une série (?id=...)
 bilan.html          bilan de l'année en BD (?annee=AAAA, US-21) : albums lus, séries commencées et finies, genres, meilleures notes
-stats.html          tableau de bord : à acheter (+ classiques et recos en option), à paraître, à lire, pile à lire, notes, goûts
+stats.html          tableau de bord : pile à lire, à paraître, à lire, puis à acheter (+ classiques et recos en option), notes, goûts (US-40)
 reco.html           recommandations (data/reco.json), filtrables par statut
 auteur.html         page d'un auteur (?nom=...) : ses séries et ses recos
 css/style.css

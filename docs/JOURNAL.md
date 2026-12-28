@@ -3,6 +3,7 @@
 Une ligne datée par ticket soldé, le plus récent en haut.
 Format : `AAAA-MM-JJ — <PRÉFIXE-NN> — titre (#n° PR)`
 
+- 2026-12-29 — US-40 — Tableau de bord : lectures avant les achats, encart À acheter allégé (#PRNUM)
 - 2026-12-29 — US-39 — Recommandations en rayon de librairie avec le mot du libraire, rejetées masquées par défaut (#145)
 - 2026-12-29 — US-38 — Tableau de bord compact : résumé en une phrase, tomes à acheter de face, notes et pile à lire en piles d'albums (#145)
 - 2026-12-29 — US-37 — Bilan : l'étagère de l'année en premier, graphique en piles aux couleurs des albums (#145)
