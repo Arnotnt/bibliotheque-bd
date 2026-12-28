@@ -636,7 +636,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 }
 @media print {
   /* Tableau de bord : seule la liste à acheter s'imprime. Le bilan s'imprime en entier (BUG-05). */
-  .site-header, .envies-options, .site-footer,
+  .site-header, .btn-print, .envies-options, .site-footer,
   [data-page="stats"] .page-title, [data-page="stats"] .phrase, [data-page="stats"] .panels, .bilan-annee { display: none !important; }
   .achats { border: none; padding: 0; }
   body { background: #fff; background-image: none; }
