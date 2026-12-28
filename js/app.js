@@ -46,7 +46,7 @@ function themeInitial() {
 function appliquerTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const bouton = document.querySelector('.theme-toggle');
-  if (bouton) bouton.setAttribute('aria-label', theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre');
+  if (bouton) bouton.setAttribute('aria-label', theme === 'dark' ? 'Éteindre la lampe (mode clair)' : 'Allumer la lampe (mode sombre)');
 }
 
 function initTheme() {
@@ -88,13 +88,14 @@ function enregistrerServiceWorker() {
 }
 
 async function chargerDonnees() {
-  const [series, albums, couvertures, couverturesTomes] = await Promise.all([
+  const [series, albums, couvertures, couverturesTomes, teintes] = await Promise.all([
     chargerJSON('data/series.json'),
     chargerJSON('data/albums.json'),
     chargerJSON('data/couvertures.json').catch(() => ({})), // facultatif : sans lui, visuels par défaut
-    chargerJSON('data/couvertures_tomes.json').catch(() => ({})) // US-33, facultatif : sans lui, numéros des tomes
+    chargerJSON('data/couvertures_tomes.json').catch(() => ({})), // US-33, facultatif : sans lui, numéros des tomes
+    chargerJSON('data/teintes.json').catch(() => ({})) // US-36, facultatif : sans lui, couleurs de repli
   ]);
-  return { series, albums, couvertures, couverturesTomes };
+  return { series, albums, couvertures, couverturesTomes, teintes };
 }
 
 /**
@@ -141,7 +142,7 @@ function enrichir(serie, albumsDeLaSerie) {
   });
 }
 
-function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {} }) {
+function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {}, teintes = {} }) {
   const parSerie = new Map();
   for (const a of albums) {
     if (!parSerie.has(a.serie_id)) parSerie.set(a.serie_id, []);
@@ -149,7 +150,10 @@ function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {} 
   }
   return series
     .map(s => {
-      const e = Object.assign(enrichir(s, parSerie.get(s.id) || []), { couverture: couvertures[s.id] || null });
+      const e = Object.assign(enrichir(s, parSerie.get(s.id) || []), {
+        couverture: couvertures[s.id] || null,
+        teinte: teintes && /^#[0-9A-F]{6}$/i.test(teintes[s.id]) ? teintes[s.id] : null
+      });
       // US-33 : couverture de chaque tome ({ serie_id: { "tome": url } }), null si inconnue.
       const parTome = (couverturesTomes && couverturesTomes[s.id]) || {};
       e.tomes.forEach(t => { t.couverture = typeof parTome[t.tome] === 'string' ? parTome[t.tome] : null; });
@@ -163,10 +167,10 @@ function enrichirTout({ series, albums, couvertures = {}, couverturesTomes = {} 
 /* Couvertures (US-12, US-15) : data/couvertures.json (généré par scripts/couvertures.py) donne l'URL
    de l'image de chaque série : Open Library (EAN vérifié) ou surcharge manuelle. Aucune image n'est
    stockée dans le repo. Série absente : le visuel par défaut (initiales) reste affiché. */
-function imageCouvertureHTML(s) {
+function imageCouvertureHTML(s, grande = false) {
   if (!s.couverture) return '';
   return '<img class="cover-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' +
-    ' src="' + esc(s.couverture) + '">';
+    ' src="' + esc(grande ? s.couverture.replace(/^(https:\/\/covers\.openlibrary\.org\/.*)-M\.jpg$/, '$1-L.jpg') : s.couverture) + '">';
 }
 
 // Filet de sécurité si le service ne répond pas : on retire l'image, les initiales réapparaissent.
@@ -212,7 +216,7 @@ function noteBadgeHTML(note) {
   return '<span class="note-badge"><span class="sr-only">Note </span>' + note + '<span class="sr-only"> sur 10</span></span>';
 }
 
-/* ---------- Badges « regard » et « Terminée » (US-14) ---------- */
+/* ---------- Badges « regard » et « coup de cœur » ---------- */
 
 const SVG_BADGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const REGARDS = {
@@ -221,7 +225,6 @@ const REGARDS = {
   'hors goût': { libelle: 'Hors goût', icone: '<path d="M12 3v18M12 6h7l2 2.5-2 2.5h-7M12 13H5l-2 2.5L5 18h7"/>' },
   'non suivi': { libelle: 'Non suivi', icone: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>' }
 };
-const ICONE_TERMINEE = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 const ICONE_COEUR = '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>';
 
 /** Badge « Coup de cœur » (US-26) : donné au cas par cas par Arnaud, indépendant de la note. */
@@ -240,48 +243,68 @@ function regardBadgeHTML(s) {
     SVG_BADGE + r.icone + '</svg>' + r.libelle + '</span>';
 }
 
-/** Badges de la carte : coup de cœur, regard puis « Terminée ». */
-function badgesCarteHTML(s) {
-  const fin = s.statut === 'terminée'
-    ? '<span class="badge-regard badge-terminee" title="Série terminée" aria-label="Série terminée">' +
-      SVG_BADGE + ICONE_TERMINEE + '</svg>Terminée</span>'
-    : '';
-  const html = coeurBadgeHTML(s) + regardBadgeHTML(s) + fin;
-  return html ? '<div class="card-badges">' + html + '</div>' : '';
+/* ---------- Série sur l'accueil : carte ou groupe de l'étagère (US-36) ---------- */
+
+/** Couleur des tranches (data/teintes.json, relevée sur la couverture) ; sinon une couleur stable tirée de l'id. */
+const TEINTES_REPLI = ['#365B7E', '#8A3B2E', '#2F6B57', '#7A5518', '#5B4A78', '#3D4756'];
+const couleurTeinte = s => s.teinte || TEINTES_REPLI[[...s.id].reduce((n, c) => n + c.charCodeAt(0), 0) % TEINTES_REPLI.length];
+function teinteStyle(s) {
+  const teinte = couleurTeinte(s);
+  // Texte blanc ou encre selon la luminance (WCAG) : contraste d'au moins 4,5:1.
+  const [r, v, b] = [1, 3, 5].map(i => parseInt(teinte.slice(i, i + 2), 16) / 255)
+    .map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  const clair = 0.2126 * r + 0.7152 * v + 0.0722 * b > 0.2;
+  return '--teinte:' + teinte + ';--sur-teinte:' + (clair ? '#17223B' : '#FFFFFF');
 }
 
-/* Carte d'une série ; titre en h2 sous le titre de page, h3 dans une section titrée en h2 (US-34). */
-function carteHTML(s, niveau) {
-  const h = niveau === 'h3' ? 'h3' : 'h2';
-  return '<li><a class="card" href="serie.html?id=' + encodeURIComponent(s.id) + '" title="' + esc(s.titre) + '">' +
-    '<div class="cover"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' +
-    imageCouvertureHTML(s) + noteBadgeHTML(s.note) + '</div>' +
+/** Vrai si les tomes manquants comptent : une série de mes goûts, que je possède et que j'achète encore. */
+const aCompleter = s => s.manquants > 0 && s.possedes > 0 && !s.regard && !s.achat_arrete;
+
+/** État d'une série en quelques mots : seul ce qui demande une action est en couleur. */
+function etatSerieHTML(s) {
+  const actions = [];
+  if (s.alire) actions.push('<span class="e-alire">' + s.alire + ' à lire</span>');
+  if (aCompleter(s)) actions.push('<span class="e-manquant">' + s.manquants + ' ' + pluriel(s.manquants, 'tome à acheter', 'tomes à acheter') + '</span>');
+  if (actions.length) return actions.join(' ');
+  const tomes = n => n + ' ' + pluriel(n, 'tome');
+  if (!s.possedes) return s.lus === s.parus ? tomes(s.parus) + ' ' + pluriel(s.parus, 'lu', 'lus') + ' ailleurs' : tomes(s.lus) + ' sur ' + s.parus + ', lu' + (s.lus > 1 ? 's' : '') + ' ailleurs';
+  return s.possedes < s.parus ? tomes(s.possedes) + ' sur ' + s.parus : tomes(s.parus) + ', ' + pluriel(s.parus, 'lu', 'tous lus');
+}
+
+/* Carte d'une série ; titre en h2 sous le titre de page, h3 dans une section titrée en h2 (US-34).
+   `grand` : grande case du mur de couvertures, avec l'image en grande taille. */
+function carteHTML(s, { niveau = 'h2', grand = false } = {}) {
+  const etat = s.alire || aCompleter(s) ? barreHTML(s) : '';
+  return '<li' + (grand ? ' class="grand"' : '') + '><a class="card" href="' + lienSerie(s) + '" title="' + esc(s.titre) + '">' +
+    '<div class="cover" style="' + teinteStyle(s) + '"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' +
+    imageCouvertureHTML(s, grand) + '</div>' + noteBadgeHTML(s.note) +
     '<div class="card-body">' +
-    '<' + h + '>' + esc(s.titre) + '</' + h + '>' +
+    '<' + niveau + '>' + esc(s.titre) + '</' + niveau + '>' +
     '<p class="card-authors">' + esc(auteursCourts(s.auteurs)) + '</p>' +
-    badgesCarteHTML(s) +
-    '<div class="card-stats">' +
-    '<span class="card-own"><strong>' + s.possedes + '</strong>/' + s.parus + ' possédés</span>' +
-    barreHTML(s) +
-    '<div class="card-meta"><span class="card-read"><strong>' + s.lus + '</strong> ' + pluriel(s.lus, 'lu') + '</span>' +
-    (s.incomplete ? '<span class="card-incomplete">Incomplète</span>' : '') + '</div>' +
-    (s.lnp ? '<span class="badge-lnp">Lu, non possédé</span>' : '') +
-    '</div></div></a></li>';
+    (s.coup_de_coeur ? '<div class="card-badges">' + coeurBadgeHTML(s) + '</div>' : '') +
+    '<div class="card-stats">' + etat + '<span>' + etatSerieHTML(s) + '</span></div></div></a></li>';
 }
 
-function afficherStatsEnTete(series) {
-  const el = document.getElementById('stats-entete');
-  if (!el) return;
-  const albums = series.reduce((n, s) => n + s.possedes, 0);
-  const lus = series.reduce((n, s) => n + s.lu, 0);
-  const pctLus = pctEntier(lus, albums);
-  el.innerHTML = series.length + ' ' + pluriel(series.length, 'série') +
-    ' · <span class="stat-own">' + albums + ' ' + pluriel(albums, 'album') + '</span>' +
-    ' · <span class="stat-read">' + pctLus + ' % lus</span>';
+/** Étagère : le premier tome de face, puis la tranche des autres. Un manquant n'a sa place vide que si je compte l'acheter. */
+function rayonHTML(s, { tomes, legende } = {}) {
+  const poses = tomes || s.tomes.filter(t => t.statut !== 'manquant' || aCompleter(s));
+  const [premier, ...autres] = poses.length ? poses : s.tomes;
+  return '<li><a class="rayon" href="' + lienSerie(s) + '" title="' + esc(s.titre) + '" style="' + teinteStyle(s) + ';--n:' + autres.length + '">' +
+    '<div class="livres" aria-hidden="true"><span class="face st-' + (premier ? premier.statut : 'lu') + '"><span class="cover-initials">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s) + '</span>' +
+    autres.map(t => '<span class="tranche st-' + t.statut + '">' + t.tome + '</span>').join('') + '</div>' +
+    '<div class="etiquette"><h3>' + esc(s.titre) + '</h3>' +
+    (legende ? '<span class="r-sur10">' + legende + '</span>' : '<span class="sr-only">' + esc(libelleBarre(s)) + '. </span>') +
+    '<span class="r-sur10">' + (s.note == null ? 'Pas encore noté' : s.note + ' sur\u00a010') + '</span>' + coeurBadgeHTML(s) + '</div></a></li>';
+}
+
+/** Rayon du haut : les séries notées 10, de face. */
+function vedetteHTML(s) {
+  return '<li><a href="' + lienSerie(s) + '" title="' + esc(s.titre) + '" style="' + teinteStyle(s) + '"><span class="sr-only">' + esc(s.titre) + '</span>' +
+    '<span class="face"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s, true) + '</span></a></li>';
 }
 
 /* Erreurs (BUG-02) : on distingue des données illisibles (fichier absent, JSON invalide)
-   d'une erreur d'affichage (donnée inattendue), et l'en-tête ne reste pas sur « Chargement… ». */
+   d'une erreur d'affichage (donnée inattendue). */
 const MESSAGES_ERREUR = {
   donnees: { titre: 'Données illisibles', texte: 'Les fichiers de données n’ont pas pu être lus. Réessayez dans un instant.' },
   affichage: { titre: 'Erreur d’affichage', texte: 'Les données sont chargées, mais une valeur inattendue empêche d’afficher cette page.' }
@@ -290,8 +313,6 @@ const MESSAGES_ERREUR = {
 function afficherErreur(conteneur, erreur, cause = 'donnees') {
   console.error(erreur);
   const m = MESSAGES_ERREUR[cause] || MESSAGES_ERREUR.donnees;
-  const entete = document.getElementById('stats-entete');
-  if (entete && entete.textContent === 'Chargement…') entete.textContent = cause === 'donnees' ? 'Données indisponibles' : '';
   conteneur.innerHTML = '<div class="message" role="alert"><h2>' + m.titre + '</h2><p>' + m.texte + '</p></div>';
 }
 
@@ -317,16 +338,18 @@ const FILTRES = {
   'coups-de-coeur': s => s.coup_de_coeur === true
 };
 
-/* Vue de l'accueil (US-20) : cartes détaillées ou mur de couvertures. */
-const VUES = ['cartes', 'couvertures'];
-const CLE_VUE = 'bd-vue';
+/* Vue de l'accueil (US-20, US-36). Sans choix enregistré sur l'appareil : étagère sur écran large, cartes sur téléphone. */
+const VUES = ['etagere', 'cartes', 'couvertures'];
+const CLE_VUE = 'bd-vue-accueil'; // nouvelle clé : l'ancien choix ne connaissait pas l'étagère
+const ECRAN_LARGE = window.matchMedia('(min-width: 700px)');
+const vueParDefaut = () => ECRAN_LARGE.matches ? 'etagere' : 'cartes';
 
 function vueMemorisee() {
   try {
     const v = localStorage.getItem(CLE_VUE);
     if (VUES.includes(v)) return v;
   } catch (e) { /* stockage indisponible */ }
-  return 'cartes';
+  return null;
 }
 
 /* Regard (US-16) : valeur dans l'URL → test sur le champ `regard` (DATA-03). */
@@ -370,7 +393,43 @@ function filtrerSeries(series, { filtre = 'tout', recherche = '', regard = 'tout
     .sort((estCle(TRIS, tri) ? TRIS[tri] : TRIS.titre).comparer);
 }
 
+/* « On lit quoi ce soir ? » (US-36) : un album de ma bibliothèque tiré au sort parmi les séries affichées. */
+function installerTirage(seriesVisibles) {
+  const bouton = document.getElementById('hasard');
+  const boite = document.getElementById('tirage');
+  if (!bouton || !boite || !boite.showModal) return;
+  bouton.hidden = false;
+  let dernier = null;
+  function tirer() {
+    const possedees = seriesVisibles().filter(s => s.possedes > 0);
+    const aimees = possedees.filter(s => s.note >= 7); // on ne propose une série moins aimée que faute de mieux
+    const choix = aimees.length ? aimees : possedees;
+    const autres = choix.filter(s => s.id !== dernier);
+    const s = (autres.length ? autres : choix)[Math.floor(Math.random() * (autres.length || choix.length))];
+    if (!s) {
+      boite.innerHTML = '<h2 id="tirage-titre">Aucun album à tirer</h2><p>Élargissez les filtres pour que le sort ait le choix.</p><div class="tirage-actions"><button type="button" class="toggle" data-fermer>Fermer</button></div>';
+      return;
+    }
+    dernier = s.id;
+    const possedes = s.tomes.filter(t => t.statut === 'lu' || t.statut === 'alire');
+    const t = possedes.find(x => x.statut === 'alire') || possedes[0];
+    const titre = t.album && t.album.titre;
+    boite.innerHTML = '<div class="tirage-livre face" style="' + teinteStyle(s) + '"><span class="cover-initials" aria-hidden="true">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s, true) + '</div>' +
+      '<div class="tirage-texte"><h2 id="tirage-titre">' + esc(s.titre) + '</h2>' +
+      '<p>' + (s.parus > 1 ? 'Commencez par le tome ' + t.tome + (titre ? ', ' + esc(titre) : '') : 'Un album, une histoire complète') + '.</p>' +
+      (s.avis ? '<p class="tirage-avis">' + esc(s.avis) + '</p>' : '') +
+      '<div class="tirage-actions"><a class="btn-hasard" href="' + lienSerie(s) + '">Voir la série</a>' +
+      '<button type="button" class="toggle" data-encore>Un autre</button><button type="button" class="toggle" data-fermer>Fermer</button></div></div>';
+  }
+  bouton.addEventListener('click', () => { tirer(); boite.showModal(); });
+  boite.addEventListener('click', e => {
+    if (e.target === boite || e.target.closest('[data-fermer]')) boite.close();
+    else if (e.target.closest('[data-encore]')) { tirer(); (boite.querySelector('[data-encore]') || boite.querySelector('[data-fermer]')).focus(); }
+  });
+}
+
 function pageCollection(series) {
+  let visibles = [];
   const liste = document.getElementById('liste-series');
   const compteur = document.getElementById('compteur');
   const champ = document.getElementById('recherche');
@@ -400,8 +459,14 @@ function pageCollection(series) {
   choixGenre.insertAdjacentHTML('beforeend', genresPresents.map(g =>
     '<option value="' + esc(g) + '">' + esc(g.charAt(0).toUpperCase() + g.slice(1)) + ' (' + nbParGenre.get(g) + ')</option>').join(''));
 
-  // Vue cartes ou mur de couvertures (US-20) : l'URL prime, sinon le dernier choix de ce navigateur.
-  let vue = VUES.includes(params.get('vue')) ? params.get('vue') : vueMemorisee();
+  // Vue : l'URL prime, sinon le dernier choix sur cet appareil, sinon celle qui convient à l'écran.
+  let vueChoisie = VUES.includes(params.get('vue')) ? params.get('vue') : null;
+  let vue = vueChoisie || vueMemorisee() || vueParDefaut();
+  const vedettes = document.getElementById('vedettes');
+  const teteRayons = document.getElementById('tete-rayons');
+  const tiroir = document.getElementById('tiroir');
+  const boutonTiroir = document.getElementById('ouvrir-reglages');
+  document.getElementById('liste-vedettes').innerHTML = series.filter(s => s.note === 10).map(vedetteHTML).join('');
 
   const reglagesParDefaut = () =>
     !champ.value.trim() && filtre === 'tout' && choixRegard.value === 'toutes' && !suivies && choixTri.value === 'titre' && !genre;
@@ -414,22 +479,27 @@ function pageCollection(series) {
     if (suivies) p.set('suivies', '1');
     if (choixTri.value !== 'titre') p.set('tri', choixTri.value);
     if (genre) p.set('genre', genre);
-    if (vue !== 'cartes') p.set('vue', vue);
+    if (vueChoisie) p.set('vue', vueChoisie);
     const qs = p.toString();
     history.replaceState(null, '', qs ? '?' + qs : location.pathname);
   }
 
   function afficher() {
     const q = champ.value.trim();
-    const resultats = filtrerSeries(series, { filtre, recherche: q, regard: choixRegard.value, suivies, tri: choixTri.value, genre });
+    const resultats = visibles = filtrerSeries(series, { filtre, recherche: q, regard: choixRegard.value, suivies, tri: choixTri.value, genre });
     puces.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtre === filtre)));
     choixGenre.value = genre;
     boutonsVue.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vue === vue)));
     liste.classList.toggle('mur', vue === 'couvertures');
+    liste.classList.toggle('rayons', vue === 'etagere');
+    // Le rayon des 10 n'a de sens que devant toute la collection.
+    vedettes.hidden = teteRayons.hidden = vue !== 'etagere' || !reglagesParDefaut();
     boutonSuivies.setAttribute('aria-pressed', String(suivies));
     reinit.hidden = reglagesParDefaut();
-    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ' · ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle;
-    liste.innerHTML = resultats.map(carteHTML).join('');
+    const actifs = [choixRegard.value !== 'toutes', genre, choixTri.value !== 'titre', suivies].filter(Boolean).length;
+    document.getElementById('nb-reglages').innerHTML = actifs ? ' (' + actifs + '<span class="sr-only"> ' + pluriel(actifs, 'réglage actif', 'réglages actifs') + '</span>)' : '';
+    compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'série') + ', ' + resultats.reduce((n, s) => n + s.possedes, 0) + ' albums, ' + (estCle(TRIS, choixTri.value) ? TRIS[choixTri.value] : TRIS.titre).libelle;
+    liste.innerHTML = resultats.map(vue === 'etagere' ? s => rayonHTML(s) : s => carteHTML(s, { grand: vue === 'couvertures' && s.note === 10 })).join('');
     liste.hidden = resultats.length === 0;
     vide.hidden = resultats.length > 0;
     if (!resultats.length) {
@@ -458,13 +528,23 @@ function pageCollection(series) {
   boutonSuivies.addEventListener('click', () => { suivies = !suivies; afficher(); });
   choixGenre.addEventListener('change', () => { genre = choixGenre.value; afficher(); });
   boutonsVue.forEach(b => b.addEventListener('click', () => {
-    vue = b.dataset.vue;
+    vue = vueChoisie = b.dataset.vue;
     try { localStorage.setItem(CLE_VUE, vue); } catch (e) { /* stockage indisponible : l'URL suffit */ }
     afficher();
   }));
+  ECRAN_LARGE.addEventListener('change', () => {
+    if (vueChoisie || vueMemorisee()) return;
+    vue = vueParDefaut();
+    afficher();
+  });
+  boutonTiroir.addEventListener('click', () => {
+    tiroir.hidden = !tiroir.hidden;
+    boutonTiroir.setAttribute('aria-expanded', String(!tiroir.hidden));
+  });
   reinit.addEventListener('click', () => { toutEffacer(); champ.focus(); });
   document.getElementById('effacer').addEventListener('click', () => { toutEffacer(); champ.focus(); });
   afficher();
+  installerTirage(() => visibles);
 }
 
 /* ---------- Page : série (serie.html?id=…) ---------- */
@@ -477,13 +557,6 @@ const STATUTS_TOME = {
 };
 
 const ICONE_MANQUANT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
-
-const LEGENDE_HTML = '<div class="legend boxed" role="group" aria-label="Légende des couleurs">' +
-  '<span><span class="swatch swatch-own" aria-hidden="true"></span>Possédé</span>' +
-  '<span><span class="swatch swatch-read" aria-hidden="true"></span>Lu</span>' +
-  '<span><span class="swatch swatch-toread" aria-hidden="true"></span>À lire</span>' +
-  '<span><span class="swatch swatch-lnp" aria-hidden="true"></span>Lu, non possédé</span>' +
-  '<span><span class="swatch swatch-miss" aria-hidden="true"></span>Manquant</span></div>';
 
 /** Regroupe les manquants consécutifs (3 ou plus) en une seule ligne pour les longues séries. */
 function lignesDeTomes(tomes) {
@@ -524,7 +597,7 @@ function ligneTomeHTML(l) {
   const date = l.album && l.album.date_ajout;
   return '<li class="tome-row st-' + l.statut + '">' +
     vignetteTomeHTML(l) +
-    '<span class="tome-titre"><span class="num">T' + l.tome + '</span>' + (titre ? ' <strong>' + esc(titre) + '</strong>' : '') +
+    '<span class="tome-titre"><span class="num">Tome ' + l.tome + '</span>' + (titre ? ' <strong>' + esc(titre) + '</strong>' : '') +
       (date ? '<span class="tome-date" title="Date d’ajout ou de lecture">' + dateAnnonce(date) + '</span>' : '') + '</span>' +
     '<span class="tome-tag">' + (l.statut === 'manquant' ? ICONE_MANQUANT : '') + STATUTS_TOME[l.statut] + '</span></li>';
 }
@@ -536,7 +609,7 @@ function noteHTML(s) {
   }
   return '<div class="note-box"><div class="note-line"><span class="label">Ma note</span>' +
     '<span class="valeur">' + s.note + '</span><span class="sur">/10</span></div>' +
-    (s.avis ? '<blockquote>« ' + esc(s.avis.trim()) + ' »</blockquote>' : '') + '</div>';
+    (s.avis ? '<blockquote>' + esc(s.avis.trim()) + '</blockquote>' : '') + '</div>';
 }
 
 function compteursHTML(s) {
@@ -566,20 +639,17 @@ function serieHTML(s) {
     (s.genres || []).map(g => '<a class="tag tag-genre" href="index.html?genre=' + encodeURIComponent(g) + '" title="Toutes mes séries de ce genre">' +
       esc(g.charAt(0).toUpperCase() + g.slice(1)) + '</a>').join('') +
     coeurBadgeHTML(s) + regardBadgeHTML(s);
-  return '<div class="serie-layout">' +
+  return '<div class="serie-layout" style="' + teinteStyle(s) + '">' +
     '<section class="serie-info">' +
-      '<div class="serie-head">' +
-        '<div class="book-cover" aria-hidden="true"><span>' + esc(initiales(s.titre)) + '</span><span>Couverture</span>' +
-          imageCouvertureHTML(s) + '</div>' +
-        '<div class="serie-title"><h1>' + esc(s.titre) + '</h1>' +
+      '<div class="face" aria-hidden="true"><span class="cover-initials">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s, true) + '</div>' +
+      '<div class="serie-title"><h1 class="' + (Math.max(...s.titre.split(/[\s-]+/).map(m => m.length)) > 11 || s.titre.length > 22 ? 'long-titre' : '') + '">' + esc(s.titre) + '</h1>' +
           '<p>' + auteursLiensHTML(s.auteurs) + '</p>' +
           (s.editeur ? '<p class="editeur">' + esc(s.editeur) + '</p>' : '') +
           (tags ? '<div class="tags">' + tags + '</div>' : '') +
-        '</div>' +
       '</div>' +
-      noteHTML(s) +
+      '<div class="serie-avis">' + noteHTML(s) +
       compteursHTML(s) +
-      encart('À paraître', () => annoncesSerieHTML(s)) +
+      encart('À paraître', () => annoncesSerieHTML(s)) + '</div>' +
     '</section>' +
     '<section class="serie-tomes" aria-labelledby="titre-tomes">' +
       '<div class="tomes-head"><h2 id="titre-tomes">Tomes</h2><span>' + s.parus + ' parus</span></div>' +
@@ -589,7 +659,7 @@ function serieHTML(s) {
       '</ul>' : '') +
       '<ol class="tomes-list">' + lignesDeTomes(s.tomes).map(ligneTomeHTML).join('') + '</ol>' +
     '</section>' +
-  '</div>' + LEGENDE_HTML;
+  '</div>';
 }
 
 function pageSerie(series) {
@@ -658,20 +728,13 @@ function aParaitreHTML(series) {
   '</section>';
 }
 
-function kpisHTML(series) {
+/** Les chiffres de la collection en une phrase (US-38). */
+function resumeHTML(series) {
   const possedes = series.reduce((n, s) => n + s.possedes, 0);
-  const lus = series.reduce((n, s) => n + s.lus, 0);
-  const lusPossedes = series.reduce((n, s) => n + s.lu, 0);
-  const pctLu = pctEntier(lusPossedes, possedes);
-  return '<div class="kpis">' +
-    '<div class="kpi"><strong>' + series.length + '</strong><span>' + pluriel(series.length, 'série') + '</span></div>' +
-    '<div class="kpi k-own"><strong>' + possedes + '</strong><span>' + pluriel(possedes, 'album possédé', 'albums possédés') + '</span></div>' +
-    '<div class="kpi k-read"><strong>' + lus + '</strong><span>' + pluriel(lus, 'album lu', 'albums lus') + '</span></div>' +
-    '<div class="kpi k-read"><strong>' + pctLu + ' %</strong><span>de la collection lue</span>' +
-      '<div class="bar" role="img" aria-label="' + pctLu + ' % lus, ' + (100 - pctLu) + ' % à lire">' +
-      '<span class="seg-read" style="width:' + pct(lusPossedes, possedes) + '"></span>' +
-      '<span class="seg-toread" style="width:' + pct(possedes - lusPossedes, possedes) + '"></span></div></div>' +
-  '</div>';
+  const lus = series.reduce((n, s) => n + s.lu, 0);
+  const ailleurs = series.reduce((n, s) => n + s.lnp, 0);
+  return '<p class="phrase"><strong>' + possedes + '</strong> ' + pluriel(possedes, 'album') + ' dans ma bibliothèque, lus à <strong>' + pctEntier(lus, possedes) + ' %</strong>' +
+    (ailleurs ? ', et <strong>' + ailleurs + '</strong> ' + pluriel(ailleurs, 'autre lu', 'autres lus') + ' ailleurs' : '') + '.</p>';
 }
 
 function reste(liste, unite) {
@@ -683,21 +746,13 @@ function reste(liste, unite) {
 }
 
 function pileHTML(series) {
-  const pile = series.filter(s => s.alire > 0)
-    .map(s => ({ s, nombre: s.alire }))
-    .sort((a, b) => b.nombre - a.nombre || collator.compare(a.s.titre, b.s.titre));
+  const pile = series.flatMap(s => s.tomes.filter(t => t.statut === 'alire').map(t => ({ s, tome: t.tome })));
   if (!pile.length) return ''; // tout est lu : l'encart n'apporte rien (US-25)
-  const total = pile.reduce((n, x) => n + x.nombre, 0);
-  const max = pile[0].nombre;
-  const lignes = pile.slice(0, NB_LIGNES_PANNEAU).map(({ s, nombre }) =>
-    '<li><a href="' + lienSerie(s) + '"><strong class="r-titre">' + esc(s.titre) + '</strong>' +
-    '<span class="r-toread">' + nombre + '</span>' +
-    '<span class="bar" aria-hidden="true"><span class="seg-toread" style="width:' + pct(nombre, max) + '"></span></span></a></li>'
-  ).join('');
+  const visibles = pile.slice(0, 12);
   return '<section class="panel" aria-labelledby="t-pile">' +
-    '<div class="panel-head"><div><h2 id="t-pile">Pile à lire</h2><p>Albums possédés, pas encore lus</p></div>' +
-    '<span class="pile-total" aria-label="' + total + ' albums à lire">' + total + '</span></div>' +
-    '<ul class="rows">' + lignes + '</ul>' + reste(pile, n => pluriel(n, 'album')) +
+    '<div class="panel-head"><div><h2 id="t-pile">Pile à lire</h2><p>' + pile.length + ' ' + pluriel(pile.length, 'album possédé, pas encore lu', 'albums possédés, pas encore lus') + '</p></div></div>' +
+    '<ul class="dos dos-alire">' + visibles.map(({ s, tome }) => dosHTML(s, s.titre + (s.parus > 1 ? ', tome ' + tome : ''))).join('') + '</ul>' +
+    (pile.length > visibles.length ? '<p class="panel-foot">et ' + (pile.length - visibles.length) + ' ' + pluriel(pile.length - visibles.length, 'autre') + '</p>' : '') +
   '</section>';
 }
 
@@ -723,28 +778,25 @@ function aLireHTML(series) {
   '</section>';
 }
 
+/** Un album couché, vu par la tranche : piles du tableau de bord. */
+const dosHTML = (s, texte) => '<li><a href="' + lienSerie(s) + '" title="' + esc(s.titre) + '" style="' + teinteStyle(s) + '"><span>' + esc(texte) + '</span></a></li>';
+
+/** Répartition des notes : une pile d'albums par note, un album par série (US-38). */
 function notesHTML(series) {
   const notees = series.filter(s => s.note != null);
-  const compte = {};
-  notees.forEach(s => { compte[s.note] = (compte[s.note] || 0) + 1; });
-  const echelle = compte[0] ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-  const max = Math.max(1, ...Object.values(compte));
-  const moyenne = notees.length ? (notees.reduce((n, s) => n + s.note, 0) / notees.length).toFixed(1).replace('.', ',') : null;
-  const barres = echelle.map(n => {
-    const c = compte[n] || 0;
-    const classe = !c ? 'zero' : (n >= 9 ? 'top' : '');
-    return '<div><b>' + (c || '') + '</b><i class="' + classe + '" style="height:' + (c ? Math.round(c / max * 130) : 2) + 'px"></i></div>';
+  const premiere = Math.min(1, ...notees.map(s => s.note));
+  const echelle = Array.from({ length: 11 - premiere }, (_, i) => i + premiere);
+  const moyenne = notees.length ? virgule(notees.reduce((n, s) => n + s.note, 0) / notees.length) : null;
+  const piles = echelle.map(n => {
+    const pile = notees.filter(s => s.note === n).sort((a, b) => collator.compare(a.titre, b.titre));
+    return '<li class="pile-note' + (pile.length ? '' : ' vide') + '"><span class="pile-nb" aria-hidden="true">' + (pile.length || '') + '</span>' +
+      '<ul class="dos" aria-label="Notées ' + n + ' sur 10 : ' + pile.length + ' ' + pluriel(pile.length, 'série') + '">' + pile.map(s => dosHTML(s, s.titre)).join('') + '</ul>' +
+      '<strong aria-hidden="true">' + n + '</strong></li>';
   }).join('');
-  const aria = 'Répartition des notes : ' + echelle.slice().reverse().filter(n => compte[n])
-    .map(n => n + '/10 : ' + compte[n] + ' ' + pluriel(compte[n], 'série')).join(', ') + '.';
-  return '<section class="panel" aria-labelledby="t-notes">' +
-    '<div><h2 id="t-notes">Répartition des notes</h2><p class="histo-note histo-resume">' +
-    notees.length + ' ' + pluriel(notees.length, 'série notée', 'séries notées') + ' sur ' + series.length +
-    (moyenne ? ' · moyenne ' + moyenne + '/10' : '') + '</p></div>' +
-    '<div class="histo" role="img" aria-label="' + esc(aria) + '" style="--cols:' + echelle.length + '">' + barres + '</div>' +
-    '<div class="histo-axis" aria-hidden="true" style="--cols:' + echelle.length + '">' + echelle.map(n => '<span>' + n + '</span>').join('') + '</div>' +
-    '<p class="histo-note">Note sur 10 · nombre de séries au-dessus des barres</p>' +
-  '</section>';
+  return '<section class="panel panel-large panneau-notes" aria-labelledby="t-notes">' +
+    '<div class="panel-head"><div><h2 id="t-notes">Mes notes</h2><p>Un album par série, empilé sur sa note' +
+    (moyenne ? '. Moyenne de ' + moyenne + ' sur 10' : '') + '.</p></div></div>' +
+    '<ol class="piles" style="--cols:' + echelle.length + '">' + piles + '</ol></section>';
 }
 
 /* ---------- Mes goûts en chiffres (US-22) ---------- */
@@ -813,10 +865,10 @@ function goutsHTML(series) {
 
 function pageStats(series, recos) {
   const conteneur = document.getElementById('stats');
-  conteneur.innerHTML = '<h1 class="page-title">Tableau de bord</h1>' + encart('Chiffres clés', () => kpisHTML(series)) +
+  conteneur.innerHTML = '<h1 class="page-title">Tableau de bord</h1>' + encart('Chiffres clés', () => resumeHTML(series)) +
     encart('À acheter', () => achatsHTML(series, recos)) +
-    '<div class="panels">' + encart('À paraître', () => aParaitreHTML(series)) + encart('À lire', () => aLireHTML(series)) +
-    encart('Pile à lire', () => pileHTML(series)) + encart('Répartition des notes', () => notesHTML(series)) +
+    '<div class="panels">' + encart('Pile à lire', () => pileHTML(series)) + encart('À paraître', () => aParaitreHTML(series)) +
+    encart('À lire', () => aLireHTML(series)) + encart('Mes notes', () => notesHTML(series)) +
     encart('Mes goûts en chiffres', () => goutsHTML(series)) + '</div>';
   if (document.getElementById('total-envies')) initAchats();
   const toutes = document.getElementById('gouts-toutes');
@@ -867,7 +919,7 @@ function pageAuteur(series, recos) {
     '<div><h1 class="page-title">' + esc(nomAffiche) + '</h1><p class="count auteur-resume">' + resume.join(' · ') + '</p></div>' +
     (siennes.length
       ? '<section class="auteur-section" aria-labelledby="t-siennes"><h2 id="t-siennes">Dans ma collection</h2>' +
-        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(s => carteHTML(s, 'h3')).join('') + '</ul></section>'
+        '<ul class="series-grid">' + siennes.slice().sort(TRIS.note.comparer).map(s => carteHTML(s, { niveau: 'h3' })).join('') + '</ul></section>'
       : '') +
     (recosSiennes.length
       ? '<section class="auteur-section" aria-labelledby="t-recos"><h2 id="t-recos">À découvrir : recommandations</h2>' +
@@ -897,26 +949,19 @@ function ficheTomeHTML(t) {
   const titre = t.album && t.album.titre;
   const ean = t.album && t.album.ean;
   return '<li class="fiche st-' + t.statut + '">' + vignetteTomeHTML(t) +
-    '<span class="num">T' + t.tome + '</span>' +
+    '<span class="num">Tome ' + t.tome + '</span>' +
     (titre ? '<span class="titre">' + esc(titre) + '</span>' : '') +
     (ean ? '<span class="ean" title="EAN"><span class="sr-only">EAN </span>' + esc(ean) + '</span>' : '') +
     (t.statut === 'lnp' ? '<span class="deja-lu">déjà lu</span>' : '') + '</li>';
 }
 
 function envieHTML({ s, tomes }) {
-  const nums = tomes.map(t => t.tome);
   const dejaLus = tomes.filter(t => t.statut === 'lnp').length;
-  return '<li class="envie">' +
-    '<div class="mini-cover" aria-hidden="true"><span class="cover-initials">' + esc(initiales(s.titre)) + '</span>' + imageCouvertureHTML(s) + '</div>' +
-    '<div><h3><a href="' + lienSerie(s) + '">' + esc(s.titre) + '</a></h3>' +
-      '<p class="auteurs">' + esc(auteursCourts(s.auteurs)) + '</p></div>' +
-    (s.note != null ? '<span class="note" aria-label="Note ' + s.note + ' sur 10">' + s.note + '/10</span>' : '<span></span>') +
-    '<div class="tomes">' +
-      '<ul class="fiches">' + tomes.map(ficheTomeHTML).join('') + '</ul>' +
-      '<p class="detail">' + pluriel(nums.length, 'Tome', 'Tomes') + ' ' + plagesDeTomes(nums) +
-        ' <span class="dispo">· ' + nums.length + ' ' + pluriel(nums.length, 'tome') + (dejaLus ? ', dont' : '') + '</span>' +
-        (dejaLus ? ' <span class="lnp">' + dejaLus + ' déjà ' + pluriel(dejaLus, 'lu') + '</span>' : '') + '</p>' +
-    '</div></li>';
+  return '<li class="envie" style="--n:' + tomes.length + '">' +
+    '<div class="envie-tete"><h3><a href="' + lienSerie(s) + '">' + esc(s.titre) + '</a></h3>' +
+      '<p class="auteurs">' + (s.note != null ? s.note + ' sur 10, ' : '') + tomes.length + ' ' + pluriel(tomes.length, 'tome') +
+        (dejaLus ? ', dont ' + dejaLus + ' déjà ' + pluriel(dejaLus, 'lu') : '') + '</p></div>' +
+    '<ul class="fiches">' + tomes.map(ficheTomeHTML).join('') + '</ul></li>';
 }
 
 function groupeEnviesHTML(titre, sousTitre, groupe, rendu = envieHTML) {
@@ -929,17 +974,11 @@ function groupeEnviesHTML(titre, sousTitre, groupe, rendu = envieHTML) {
 
 /* Reco « intéressé » dans la liste à acheter (US-25) : toute la série est à acheter. */
 function envieRecoHTML({ r, tomes }) {
-  const cases = tomes.map(t => '<li class="st-manquant"><span class="cell" title="Tome ' + t.tome + '">' + t.tome + '</span></li>').join('');
-  return '<li class="envie">' +
-    '<div class="mini-cover" aria-hidden="true"><span class="cover-initials">' + esc(initiales(r.titre)) + '</span></div>' +
-    '<div><h3><a href="reco.html?statut=' + encodeURIComponent('intéressé') + '#reco-' + encodeURIComponent(r.id) + '">' + esc(r.titre) + '</a></h3>' +
-      '<p class="auteurs">' + esc(auteursCourts(r.auteurs)) + '</p></div>' +
-    '<span class="note note-reco">Reco</span>' +
-    '<div class="tomes">' +
-      '<ul class="tomes-grid" aria-hidden="true">' + cases + '</ul>' +
-      '<p class="detail">' + pluriel(tomes.length, 'Tome', 'Tomes') + ' ' + plagesDeTomes(tomes.map(t => t.tome)) +
-        ' <span class="dispo">· ' + tomes.length + ' ' + pluriel(tomes.length, 'tome') + (r.statut_serie ? ', série ' + esc(r.statut_serie) : '') + '</span></p>' +
-    '</div></li>';
+  const cases = tomes.map(t => '<li class="fiche st-manquant"><span class="vignette" aria-hidden="true"><span class="cell">' + t.tome + '</span></span><span class="num">Tome ' + t.tome + '</span></li>').join('');
+  return '<li class="envie" style="--n:' + tomes.length + '">' +
+    '<div class="envie-tete"><h3><a href="reco.html?statut=' + encodeURIComponent('intéressé') + '#reco-' + encodeURIComponent(r.id) + '">' + esc(r.titre) + '</a></h3>' +
+      '<p class="auteurs">Reco, ' + tomes.length + ' ' + pluriel(tomes.length, 'tome') + (r.statut_serie ? ', série ' + esc(r.statut_serie) : '') + '</p></div>' +
+    '<ul class="fiches">' + cases + '</ul></li>';
 }
 
 /** Case à cocher d'une option de la liste (classiques, recos), avec un aperçu des titres. */
@@ -1040,16 +1079,14 @@ function recoHTML(r, seriesParId) {
     ? '<a href="' + esc(u) + '" rel="noopener" target="_blank">' + esc(domaine(u)) + '</a>'
     : esc(u)).join(', ');
   const meta = [r.editeur, r.tomes_parus ? r.tomes_parus + ' ' + pluriel(r.tomes_parus, 'tome') : '', r.statut_serie ? 'série ' + r.statut_serie : '']
-    .filter(Boolean).map(esc).join(' · ');
+    .filter(Boolean).map(esc).join(', ');
   return '<li id="reco-' + esc(r.id) + '" class="reco-card statut-' + (statut === 'rejeté' ? 'rejete' : statut === 'intéressé' ? 'interesse' : 'decouvrir') + '">' +
-    '<div class="reco-head"><div><h2>' + esc(r.titre) + '</h2>' +
-      '<p class="card-authors">' + auteursLiensHTML(r.auteurs) + '</p></div>' +
-      '<span class="reco-statut">' + LIBELLES_STATUT_RECO[statut] + '</span></div>' +
-    (meta ? '<p class="reco-meta">' + meta + '</p>' : '') +
-    (r.parution ? '<p class="reco-meta">' + esc(r.parution) + '</p>' : '') +
-    '<p class="reco-pourquoi">' + esc(r.pourquoi) + '</p>' +
+    '<div class="reco-livre" style="' + teinteStyle(r) + '"><h2>' + esc(r.titre) + '</h2><p>' + esc(auteursCourts(r.auteurs)) + '</p></div>' +
+    '<div class="reco-mot"><p class="reco-statut">' + LIBELLES_STATUT_RECO[statut] + '</p>' +
+      '<p class="reco-pourquoi">' + esc(r.pourquoi) + '</p></div>' +
     (liees ? '<div class="reco-liees"><span>Parce que j’ai aimé</span>' + liees + '</div>' : '') +
-    '<p class="reco-foot">Recommandée le ' + dateCourte(r.date_reco) + (sources ? ' · Sources : ' + sources : '') + '</p>' +
+    '<p class="reco-meta">' + auteursLiensHTML(r.auteurs) + (meta ? '<br>' + meta : '') + (r.parution ? '<br>' + esc(r.parution) : '') + '</p>' +
+    '<p class="reco-foot">Recommandée le ' + dateCourte(r.date_reco) + (sources ? '. Sources : ' + sources : '') + '</p>' +
   '</li>';
 }
 
@@ -1063,21 +1100,27 @@ function pageReco(series, recos) {
     (b.date_reco || '').localeCompare(a.date_reco || '') || collator.compare(a.titre, b.titre));
 
   const params = new URLSearchParams(location.search);
-  let filtre = STATUTS_RECO.includes(params.get('statut')) ? params.get('statut') : 'tout';
+  let filtre = STATUTS_RECO.includes(params.get('statut')) ? params.get('statut') : 'ouvertes';
   // BUG-03 : la liste est construite après le chargement, donc le navigateur ne trouve pas
   // l'ancre « #reco-<id> » (lien depuis « À acheter ») : on la garde et on y va nous-mêmes.
   let ancre = location.hash;
+  // US-39 : les rejetées sont masquées par défaut, sauf si le lien en vise une.
+  const visee = recos.find(r => ancre === '#reco-' + encodeURIComponent(r.id) || ancre === '#reco-' + r.id);
+  if (visee && filtre === 'ouvertes' && visee.statut === 'rejeté') filtre = 'rejeté';
+  const avecStatut = f => f === 'ouvertes' ? triees.filter(r => r.statut !== 'rejeté') : triees.filter(r => r.statut === f);
+  puces.forEach(b => b.insertAdjacentHTML('beforeend', ' (' + avecStatut(b.dataset.filtre).length + ')'));
 
   function afficher() {
-    const resultats = filtre === 'tout' ? triees : triees.filter(r => r.statut === filtre);
+    const resultats = avecStatut(filtre);
     puces.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtre === filtre)));
     compteur.textContent = resultats.length + ' ' + pluriel(resultats.length, 'recommandation') +
-      (filtre === 'tout' ? '' : ' · ' + LIBELLES_STATUT_RECO[filtre].toLowerCase());
+      (filtre === 'ouvertes' ? ' à explorer' : ', ' + LIBELLES_STATUT_RECO[filtre].toLowerCase() + (filtre !== 'à découvrir' && resultats.length > 1 ? 's' : ''));
     liste.innerHTML = resultats.length
       ? resultats.map(r => recoHTML(r, seriesParId)).join('')
-      : '<li class="message"><p>Aucune recommandation avec ce statut.</p></li>';
+      : '<li class="message rayon-vide"><h2>' + (filtre === 'ouvertes' ? 'Le rayon est vide' : 'Aucune recommandation avec ce statut') + '</h2>' +
+        (filtre === 'ouvertes' ? '<p>De nouvelles idées arrivent avec la veille du 1er du mois.</p>' : '') + '</li>';
     const p = new URLSearchParams();
-    if (filtre !== 'tout') p.set('statut', filtre);
+    if (filtre !== 'ouvertes') p.set('statut', filtre);
     history.replaceState(null, '', (p.toString() ? '?' + p : location.pathname) + ancre);
   }
 
@@ -1111,7 +1154,11 @@ function lecturesDatees(series) {
 function bilanAnnee(series, lectures, annee) {
   const lues = lectures.filter(l => l.annee === annee);
   const parSerie = new Map();
-  lues.forEach(l => { if (!parSerie.has(l.s.id)) parSerie.set(l.s.id, { s: l.s, nombre: 0 }); parSerie.get(l.s.id).nombre++; });
+  lues.forEach(l => { if (!parSerie.has(l.s.id)) parSerie.set(l.s.id, { s: l.s, nombre: 0, tomes: [] });
+    const x = parSerie.get(l.s.id);
+    x.nombre++;
+    x.tomes.push(l.s.tomes.find(t => t.tome === l.tome));
+  });
   const seriesLues = [...parSerie.values()].sort((a, b) => b.nombre - a.nombre || TRIS.note.comparer(a.s, b.s));
   const lecturesDe = s => lectures.filter(l => l.s.id === s.id);
   // Commencée : sa première lecture datée est dans l'année, et aucune lecture de la série n'est sans date.
@@ -1140,6 +1187,12 @@ function anneesHistoHTML(lectures, annees, choisie) {
   // de la suivante, sa barre est plafonnée, coupée en pointillés, et une note le dit.
   const [premier = 0, second = 0] = [...compte.values()].sort((a, b) => b - a);
   const max = second && premier > 2 * second ? second * 1.15 : Math.max(1, premier);
+  // Chaque barre est une pile : une tranche par album, à la couleur de sa série (US-37).
+  const pileAlbums = a => {
+    const tranches = lectures.filter(l => l.annee === a).slice(0, Math.floor(max));
+    const pas = 100 / tranches.length;
+    return 'linear-gradient(to top,' + tranches.map((l, i) => couleurTeinte(l.s) + ' ' + (i * pas).toFixed(2) + '% ' + ((i + 1) * pas).toFixed(2) + '%').join(',') + ')';
+  };
   const horsEchelle = chrono.filter(a => compte.get(a) > max);
   const sansDate = lectures.filter(l => !l.annee).length;
   const aria = 'Albums lus par année : ' + chrono.map(a => a + ' : ' + compte.get(a)).join(', ') + '.';
@@ -1149,7 +1202,7 @@ function anneesHistoHTML(lectures, annees, choisie) {
     '<div class="histo-defile"><div class="histo-large" style="--cols:' + chrono.length + '">' +
     '<div class="histo histo-annees" role="img" aria-label="' + esc(aria) + '" style="--cols:' + chrono.length + '">' +
     chrono.map(a => '<div data-barre="' + a + '"><b>' + compte.get(a) + '</b><i class="' + (a === choisie ? 'top' : '') + (compte.get(a) > max ? ' coupee' : '') + '" style="height:' +
-      Math.max(2, Math.round(Math.min(1, compte.get(a) / max) * 130)) + 'px"></i></div>').join('') + '</div>' +
+      Math.max(2, Math.round(Math.min(1, compte.get(a) / max) * 130)) + 'px;background-image:' + pileAlbums(a) + '"></i></div>').join('') + '</div>' +
     '<div class="histo-axis histo-annees-axe" style="--cols:' + chrono.length + '">' +
     chrono.map(a => '<button type="button" data-annee="' + a + '"' + (a === choisie ? ' aria-current="true"' : '') + '>' + a + '</button>').join('') + '</div></div></div>' +
     (horsEchelle.length ? '<p class="histo-note">Barre coupée, hors échelle : ' + horsEchelle.map(a => a + ' (' + compte.get(a) + ' albums)').join(', ') + '.</p>' : '') +
@@ -1166,12 +1219,11 @@ function listeSeriesBilanHTML(groupe, vide) {
 
 function bilanHTML(b) {
   const majuscule = g => g.charAt(0).toUpperCase() + g.slice(1);
-  const kpis = '<div class="kpis">' +
-    '<div class="kpi k-read"><strong>' + b.albums + '</strong><span>' + pluriel(b.albums, 'album lu', 'albums lus') + '</span></div>' +
-    '<div class="kpi"><strong>' + b.seriesLues.length + '</strong><span>' + pluriel(b.seriesLues.length, 'série lue', 'séries lues') + '</span></div>' +
-    '<div class="kpi k-own"><strong>' + b.commencees.length + '</strong><span>' + pluriel(b.commencees.length, 'série commencée', 'séries commencées') + '</span></div>' +
-    '<div class="kpi"><strong>' + b.finies.length + '</strong><span>' + pluriel(b.finies.length, 'série finie', 'séries finies') + '</span></div>' +
-  '</div>';
+  const n = (x, un, plusieurs) => '<strong>' + x + '</strong> ' + pluriel(x, un, plusieurs);
+  const phrase = '<p class="phrase">' + n(b.albums, 'album lu', 'albums lus') + ' dans ' + n(b.seriesLues.length, 'série') +
+    (b.commencees.length ? ', dont ' + n(b.commencees.length, 'commencée', 'commencées') + ' cette année-là' : '') + '.' +
+    (b.meilleures.length ? ' Meilleure note : ' + b.meilleures.slice(0, 3).map(x => '<a href="' + lienSerie(x.s) + '">' + esc(x.s.titre) + '</a>').join(', ') +
+      (b.meilleures.length > 3 ? ' et ' + (b.meilleures.length - 3) + ' ' + pluriel(b.meilleures.length - 3, 'autre') : '') + ', ' + b.meilleures[0].s.note + '\u00a0sur\u00a010.' : '') + '</p>';
   const genres = b.topGenres.slice(0, 5);
   const maxG = genres.length ? genres[0].n : 1;
   const panneauGenres = '<section class="panel" aria-labelledby="t-genres-annee"><div class="panel-head"><div><h2 id="t-genres-annee">Genres de l’année</h2>' +
@@ -1181,19 +1233,16 @@ function bilanHTML(b) {
       '<span class="g-val"><strong>' + x.n + '</strong> ' + pluriel(x.n, 'album') + '</span>' +
       '<span class="bar" aria-hidden="true"><span class="seg-read" style="width:' + pct(x.n, maxG) + '"></span></span></li>').join('') + '</ul>'
       : '<p class="histo-note">Aucun genre cette année.</p>') + '</section>';
-  const panneauNotes = '<section class="panel" aria-labelledby="t-meilleures"><div class="panel-head"><div><h2 id="t-meilleures">Meilleure note</h2>' +
-    '<p>Parmi les séries lues dans l’année</p></div>' +
-    (b.meilleures.length ? '<span class="pile-total bilan-note">' + b.meilleures[0].s.note + '/10</span>' : '') + '</div>' +
-    listeSeriesBilanHTML(b.meilleures, 'Aucune série notée parmi celles lues cette année.') + '</section>';
-  const mur = '<section class="auteur-section" aria-labelledby="t-mur-annee"><h2 id="t-mur-annee">Les séries de ' + b.annee + '</h2>' +
-    '<ul class="series-grid mur">' + b.seriesLues.map(x => carteHTML(x.s, 'h3')).join('') + '</ul></section>';
-  return kpis +
-    '<div class="panels">' + panneauGenres + panneauNotes +
+  // L'étagère de l'année : une couverture par série, puis la tranche de chaque autre album lu (US-37).
+  const etagere = '<section aria-labelledby="t-mur-annee"><h2 class="sr-only" id="t-mur-annee">Les séries de ' + b.annee + '</h2>' +
+    '<ul class="series-grid rayons">' + b.seriesLues.map(x => rayonHTML(x.s, { tomes: x.tomes, legende: x.nombre + ' ' + pluriel(x.nombre, 'album') + ', ' })).join('') + '</ul></section>';
+  return phrase + (b.seriesLues.length ? etagere : '') +
+    '<div class="panels">' + panneauGenres +
       '<section class="panel" aria-labelledby="t-commencees"><div class="panel-head"><div><h2 id="t-commencees">Commencées</h2><p>Première lecture de la série dans l’année</p></div></div>' +
         listeSeriesBilanHTML(b.commencees, 'Aucune nouvelle série cette année.') + '</section>' +
       '<section class="panel" aria-labelledby="t-finies"><div class="panel-head"><div><h2 id="t-finies">Finies</h2><p>Tous les tomes parus lus, le dernier dans l’année</p></div></div>' +
         listeSeriesBilanHTML(b.finies, 'Aucune série finie cette année.') + '</section>' +
-    '</div>' + (b.seriesLues.length ? mur : '');
+    '</div>';
 }
 
 function pageBilan(series) {
@@ -1269,7 +1318,6 @@ async function demarrer() {
     return;
   }
   try {
-    afficherStatsEnTete(series);
     if (page === 'collection') pageCollection(series);
     if (page === 'serie') pageSerie(series);
     if (page === 'stats') pageStats(series, recos);

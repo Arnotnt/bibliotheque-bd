@@ -17,16 +17,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta name="theme-color" content="#FFD23F">
+<meta name="theme-color" content="#17223B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BD d'Arnaud">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bangers&family=Comic+Neue:wght@700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=23">
-<script src="js/app.js?v=23" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="css/style.css?v=24">
+<script src="js/app.js?v=24" defer></script>
 </head>
 <body data-page="collection">
 
@@ -34,10 +34,7 @@
   <div class="container">
     <div class="header-top">
       <div class="brand">
-        <div>
-          <h1><a href="index.html">Bibliothèque BD d'Arnaud</a></h1>
-          <p id="stats-entete">Chargement…</p>
-        </div>
+        <h1><a href="index.html">La bibliothèque d’Arnaud</a></h1>
       </div>
       <button type="button" class="theme-toggle" aria-label="Changer de thème">
         <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -53,25 +50,18 @@
   </div>
 </header>
 
-<main class="container">
-  <div class="search">
-    <label for="recherche">Rechercher une série</label>
+<main class="container page-collection">
+  <div class="outils">
     <div class="search-field">
+      <label class="sr-only" for="recherche">Rechercher une série</label>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="recherche" type="search" placeholder="Titre ou auteur" autocomplete="off" spellcheck="false">
     </div>
+    <button type="button" class="toggle" id="ouvrir-reglages" aria-expanded="false" aria-controls="tiroir"><span class="long">Filtrer et trier</span><span class="court">Filtres</span><span id="nb-reglages"></span></button>
+    <button type="button" class="btn-hasard" id="hasard" hidden><span class="long">On lit quoi ce soir ?</span><span class="court">Au hasard</span></button>
   </div>
 
-  <div class="chips" role="group" aria-label="Filtrer les séries">
-    <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
-    <button type="button" data-filtre="possedees" aria-pressed="false">Possédées</button>
-    <button type="button" data-filtre="lues" aria-pressed="false">Lues</button>
-    <button type="button" data-filtre="alire" aria-pressed="false">À lire</button>
-    <button type="button" data-filtre="incompletes" aria-pressed="false">Incomplètes</button>
-    <button type="button" data-filtre="coups-de-coeur" aria-pressed="false">Coups de cœur</button>
-  </div>
-
-  <div class="reglages">
+  <div class="tiroir reglages" id="tiroir" hidden>
     <label class="reglage">
       <span>Regard</span>
       <select id="f-regard">
@@ -103,28 +93,50 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
       Suivies seulement
     </button>
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtrer les séries">
+    <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+    <button type="button" data-filtre="possedees" aria-pressed="false">Possédées</button>
+    <button type="button" data-filtre="lues" aria-pressed="false">Lues</button>
+    <button type="button" data-filtre="alire" aria-pressed="false">À lire</button>
+    <button type="button" data-filtre="incompletes" aria-pressed="false">Incomplètes</button>
+    <button type="button" data-filtre="coups-de-coeur" aria-pressed="false">Coups de cœur</button>
+  </div>
+
+  <div class="ligne-compte">
+    <p class="count" id="compteur" aria-live="polite"></p>
     <button type="button" class="lien-reinit" id="reinitialiser" hidden>Tout réinitialiser</button>
     <div class="vues" role="group" aria-label="Affichage">
-      <button type="button" data-vue="cartes" aria-pressed="true" title="Cartes détaillées">
+      <button type="button" data-vue="etagere" aria-pressed="false" title="Étagère : couvertures et tranches">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20M4 4h8v13H4zM15 5v12M18 5v12M21 5v12"/></svg>
+        <span class="vue-nom">Étagère</span>
+      </button>
+      <button type="button" data-vue="cartes" aria-pressed="false" title="Cartes détaillées">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><path d="M3 16h7M3 20h5M14 16h7M14 20h5"/></svg>
-        Cartes
+        <span class="vue-nom">Cartes</span>
       </button>
       <button type="button" data-vue="couvertures" aria-pressed="false" title="Mur de couvertures">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="7" rx="1"/><rect x="9.5" y="3" width="5" height="7" rx="1"/><rect x="16" y="3" width="5" height="7" rx="1"/><rect x="3" y="14" width="5" height="7" rx="1"/><rect x="9.5" y="14" width="5" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/></svg>
-        Couvertures
+        <span class="vue-nom">Couvertures</span>
       </button>
     </div>
   </div>
 
-  <div class="legend" role="group" aria-label="Légende des couleurs">
-    <span><span class="swatch swatch-own" aria-hidden="true"></span>Possédé</span>
-    <span><span class="swatch swatch-read" aria-hidden="true"></span>Lu</span>
-    <span><span class="swatch swatch-toread" aria-hidden="true"></span>À lire</span>
-    <span><span class="swatch swatch-lnp" aria-hidden="true"></span>Lu, non possédé</span>
-    <span><span class="swatch swatch-miss" aria-hidden="true"></span>Manquant</span>
-  </div>
+  <section class="vedettes-section" id="vedettes" aria-labelledby="t-vedettes" hidden>
+    <h2 id="t-vedettes">Mes dix sur dix</h2>
+    <ul class="vedettes" id="liste-vedettes"></ul>
+  </section>
 
-  <p class="count" id="compteur" aria-live="polite"></p>
+  <div class="tete-rayons" id="tete-rayons" hidden>
+    <h2>Toute la collection</h2>
+    <p class="cle">
+      <span><i class="cle-lu" aria-hidden="true"></i>dans ma bibliothèque</span>
+      <span><i class="cle-lnp" aria-hidden="true"></i>lu ailleurs</span>
+      <span><i class="cle-manquant" aria-hidden="true"></i>à acheter</span>
+      <span><i class="cle-alire" aria-hidden="true"></i>pas encore lu</span>
+    </p>
+  </div>
   <ul class="series-grid" id="liste-series"></ul>
 
   <div class="message" id="aucun-resultat" role="status" hidden>
@@ -134,6 +146,8 @@
     <p>Vérifiez l’orthographe ou essayez le nom d’un auteur.</p>
     <button type="button" class="btn-primary" id="effacer">Effacer la recherche</button>
   </div>
+
+  <dialog class="tirage" id="tirage" aria-labelledby="tirage-titre"></dialog>
 </main>
 
 <footer class="site-footer">Consultation seule</footer>
