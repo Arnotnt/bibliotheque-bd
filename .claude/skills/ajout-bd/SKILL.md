@@ -20,7 +20,11 @@ Les règles de données sont dans `CLAUDE.md` (Modèle de données) ; cette skil
 ## 2. Albums
 - Un objet par tome dans `data/albums.json`, ou mise à jour s'il existe déjà. Un **tome à acheter** (`possede: false, lu: false`, US-33) existe souvent déjà, avec son EAN et son titre : le mettre à jour (`possede`, `lu`, `date_ajout` du jour) au lieu d'en créer un.
 - `possede` / `lu` d'après la demande (« chez un ami » → `possede: false, lu: true`).
-- `date_ajout` (US-21) : date d'entrée dans ma vie de lecteur, la **première** des deux dates, achat ou lecture. Date du jour pour un nouvel album (ou la date donnée par Arnaud, au format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`) ; ne pas la changer sur un album existant (lu chez un ami puis acheté, ou acheté puis lu).
+- `date_ajout` (US-21, US-35) : date d'entrée dans ma vie de lecteur, la **première** des deux dates, achat ou lecture, sauf pour un album acheté puis lu une année suivante. Date du jour pour un nouvel album (ou la date donnée par Arnaud, au format `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`).
+  Sur un album existant :
+  - acheté, puis lu une **année suivante** → remplacer `date_ajout` par la date de lecture (l'album compte dans le bilan de l'année où il est lu) ;
+  - acheté, puis lu la même année → ne pas la changer ;
+  - lu chez un ami, puis acheté → ne pas la changer.
 - `titre` : titre de l'album (pas celui de la série), `null` seulement pour un one-shot sans sous-titre.
 
 ## 3. EAN (ISBN-13 de l'édition standard)

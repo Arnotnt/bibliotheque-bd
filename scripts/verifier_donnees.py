@@ -351,7 +351,7 @@ def verifier_albums(albums, series_par_id):
                 erreur(f, f"{libelle} : ean {ean} déjà utilisé par l'album {eans[ean]}")
             eans.setdefault(ean, f"{sid} T{tome}")
         # US-21 : date d'entrée dans ma vie de lecteur (première des deux : achat ou lecture),
-        # à l'année, au mois ou au jour.
+        # à l'année, au mois ou au jour. US-35 : date de lecture si l'album acheté est lu une année suivante.
         date = a.get("date_ajout")
         if date is not None:
             if not date_partielle_valide(date):
