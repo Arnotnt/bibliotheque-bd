@@ -72,18 +72,20 @@ a { color: inherit; }
   background: #FFD23F radial-gradient(rgba(230, 59, 46, 0.22) 1.6px, transparent 2px) 0 0 / 8px 8px;
   border-bottom: 4px solid #1B1B1B; color: #1B1B1B;
 }
-.site-header .container { padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.site-header .container { padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .header-top { display: flex; align-items: flex-start; gap: 12px; }
 .brand { flex: 1 1 auto; display: flex; gap: 10px; align-items: flex-start; }
 .brand h1, .brand .site-titre {
   margin: 0; font-family: var(--f-lettrage); font-weight: 400;
   font-size: clamp(30px, 6vw, 46px); letter-spacing: 0.04em; line-height: 1;
   color: #FFFFFF; -webkit-text-stroke: 2px #1B1B1B; paint-order: stroke fill;
-  text-shadow: 3px 3px 0 #1B1B1B; transform: rotate(-1.5deg); transform-origin: left;
+  text-shadow: 3px 3px 0 #1B1B1B; transform: rotate(-1.5deg); transform-origin: left bottom;
 }
 .brand h1 a, .brand .site-titre a { text-decoration: none; }
+/* L'accent du È dépasse de la ligne et le titre penche vers le haut : place réservée (BUG-06). */
+.brand h1, .brand p.site-titre { padding-top: 8px; }
 /* Le nom du site n'est un titre (h1) que sur l'accueil ; ailleurs, le h1 est le titre de la page (US-34). */
-.brand p.site-titre { display: block; padding: 0; background: none; border: 0; box-shadow: none; font-size: clamp(30px, 6vw, 46px); }
+.brand p.site-titre { display: block; padding: 8px 0 0; background: none; border: 0; box-shadow: none; font-size: clamp(30px, 6vw, 46px); }
 /* Cartouche de récitatif */
 .brand p {
   display: inline-block; margin: 8px 0 0; padding: 3px 10px; font-size: 13px;
@@ -108,6 +110,14 @@ a { color: inherit; }
   font-family: var(--f-bulle); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em;
 }
 .main-nav a[aria-current] { background: #1B1B1B; color: #FFD23F; transform: rotate(-1deg); }
+.main-nav .court { display: none; }
+/* Téléphone : libellés courts, les quatre onglets tiennent dans la largeur (BUG-06). */
+@media (max-width: 560px) {
+  .main-nav { gap: 7px; padding-right: 19px; }
+  .main-nav a { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 13px; letter-spacing: 0.02em; }
+  .main-nav .long { display: none; }
+  .main-nav .court { display: inline; }
+}
 
 /* ---------- Contenu ---------- */
 main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 16px; }
@@ -220,12 +230,12 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .book-cover { position: relative; overflow: hidden; }
 .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-initials { font-family: var(--f-lettrage); font-size: 44px; letter-spacing: 0.05em; color: var(--covertxt); }
-/* Note en explosion, façon onomatopée */
+/* Note en explosion, façon onomatopée ; en bas, car le titre de l'album est presque toujours en haut (BUG-06). */
 .note-badge {
-  position: absolute; z-index: 1; top: 2px; right: 2px; width: 70px; height: 70px;
+  position: absolute; z-index: 1; bottom: 4px; right: 4px; width: 58px; height: 58px;
   display: flex; align-items: center; justify-content: center; transform: rotate(8deg);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,3 60,20 80,9 78,31 97,34 84,50 97,66 78,69 80,91 60,80 50,97 40,80 20,91 22,69 3,66 16,50 3,34 22,31 20,9 40,20' fill='%23FFD23F' stroke='%231B1B1B' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  color: #1B1B1B; font-family: var(--f-lettrage); font-size: 17px; letter-spacing: 0.02em;
+  color: #1B1B1B; font-family: var(--f-lettrage); font-size: 25px; letter-spacing: 0.02em;
 }
 .card-body { flex: 1 1 auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
 .card-body h2, .card-body h3 { margin: 0; font-size: 17px; line-height: 1.15; text-transform: uppercase; }
@@ -265,7 +275,7 @@ main.container { flex: 1 0 auto; padding-top: 18px; padding-bottom: 40px; displa
 .mur .card { border-width: 2.5px; box-shadow: var(--ombre-s); }
 .mur .cover { border-bottom: 0; }
 .mur .cover-initials { font-size: 26px; }
-.mur .note-badge { top: 0; right: 0; width: 46px; height: 46px; font-size: 12px; }
+.mur .note-badge { bottom: 2px; right: 2px; width: 42px; height: 42px; font-size: 18px; }
 
 
 /* Barre de progression d'une série */
@@ -408,7 +418,7 @@ main.page-serie { padding-top: 8px; }
 .st-lnp .tome-tag { background: var(--readtint); color: var(--read); border: 1.5px solid var(--read); }
 .st-manquant .tome-tag { background: var(--miss); color: var(--surf); }
 
-.legend.boxed { padding: 10px 12px; background: var(--surf2); border: 2px solid var(--ink); border-radius: 2px; color: var(--ink); }
+.legend.boxed { margin-top: 20px; padding: 10px 12px; background: var(--surf2); border: 2px solid var(--ink); border-radius: 2px; color: var(--ink); }
 
 /* ---------- Tableau de bord ---------- */
 main.page-stats { padding-top: 20px; gap: 18px; }
@@ -438,6 +448,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .panel h2 { margin: 0; font-size: 20px; }
 .panel-head p, .panel-foot { margin: 0; font-size: 14px; color: var(--ink2); }
+.panel-head h2 + p { margin-top: 10px; } /* dégage l'ombre du cartouche (BUG-06) */
 .panel-foot { padding-top: 8px; border-top: 2px dashed var(--ink); }
 .pile-total {
   flex: 0 0 auto; padding: 4px 12px; border-radius: 3px;
@@ -477,6 +488,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .histo b { font-size: 13px; }
 .histo i { display: block; width: 100%; border: 2px solid var(--ink); border-bottom: 0; background: var(--surf2); }
 .histo i.top { background: var(--jaune); }
+.histo i.coupee { border-top: 5px dashed var(--ink); }
 .histo i.zero { border-width: 1px; background: var(--surf2); }
 .histo-axis { display: grid; grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr)); gap: 6px; margin-top: -6px; }
 .histo-axis span { text-align: center; font-size: 13px; color: var(--ink2); }
@@ -551,7 +563,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 
 /* ---------- À acheter (US-18, dans le tableau de bord depuis US-25) — maquette docs/mockups/05-envies.png ---------- */
 .envies-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.envies-head p { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
+.envies-head p { margin: 10px 0 0; color: var(--ink2); font-size: 15px; }
 .envies-total {
   padding: 6px 14px; border-radius: 3px; background: var(--misstint); border: 2px dashed var(--miss);
   color: var(--miss); font-family: var(--f-lettrage); font-size: 30px; letter-spacing: 0.03em; line-height: 1.1; text-align: center;
@@ -651,6 +663,12 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
   cursor: pointer; text-decoration: underline dotted;
 }
 .histo-annees-axe button[aria-current="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+/* Ordinateur : toutes les années d'un coup d'œil, sans défilement (BUG-06). */
+@media screen and (min-width: 1000px) {
+  .histo-large { min-width: calc(var(--cols) * 27px); }
+  .histo.histo-annees, .histo-annees-axe { gap: 2px; }
+  .histo-annees-axe button { font-size: 11px; letter-spacing: -0.02em; }
+}
 @media print {
   .bar, .bar span, .histo i, .swatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .histo-defile { overflow: visible; }
