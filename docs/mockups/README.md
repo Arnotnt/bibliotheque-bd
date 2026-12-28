@@ -15,7 +15,7 @@ Maquettes réalisées dans Claude Design et validées par Arnaud le 2026-11-14.
 | 7. Thème « Planche » (validé le 2026-11-15, appliqué) | toutes les pages | [`07-theme-planche.css`](source/07-theme-planche.css) (surcouche chargée après `css/style.css`) | captures : [collection](07-planche-collection.png), [série Blacksad](07-planche-serie-blacksad.png), [tableau de bord sombre](07-planche-tableau-sombre.png), [mobile](07-planche-mobile.png) | US-27 |
 | 8. Couverture de chaque tome (validée le 2026-11-30, appliquée) | `serie.html`, `stats.html` (À acheter) | [`08-couvertures-tomes.css`](source/08-couvertures-tomes.css) + [`08-couvertures-tomes.js`](source/08-couvertures-tomes.js) (surcouche chargée après `js/app.js`, sur une copie du site) | captures : [page série Undertaker](08-tomes-serie.png) (tomes en cartes, 4 par ligne), [page série mobile](08-tomes-serie-mobile.png) (3 par ligne), [à acheter](08-tomes-achats.png), [à acheter mobile](08-tomes-achats-mobile.png) | US-33 |
 | 9. Accessibilité du thème (appliqué, sans maquette) | `reco.html` | — | captures avant/après des recos rejetées : [clair avant](09-rejetees-avant.png), [clair après](09-rejetees-apres.png), [sombre avant](09-rejetees-avant-sombre.png), [sombre après](09-rejetees-apres-sombre.png) | US-34 |
-| 10. Look « L'étagère » (validé le 2026-12-29, appliqué) | toutes les pages | [`10-look-etagere.js`](source/10-look-etagere.js) (accueil et page série ; les autres pages ont été maquettées directement dans le site) | [accueil](10-etagere-accueil.png) · [page série](10-etagere-serie.png) · [téléphone](10-etagere-telephone.png) · [mode sombre](10-etagere-sombre.jpg) · [tirage au sort](10-etagere-tirage.jpg) · [tableau de bord](10-etagere-tableau.jpg) · [notes en piles](10-etagere-notes.jpg) · [bilan](10-etagere-bilan.jpg) · [recommandations (statuts fictifs)](10-etagere-recos.jpg) | US-36, US-37, US-38, US-39 |
+| 10. Look « L'étagère » (validé le 2026-12-29, appliqué) | toutes les pages | [`10-look-etagere.js`](source/10-look-etagere.js) (accueil et page série ; les autres pages ont été maquettées directement dans le site) | [accueil](10-etagere-accueil.png) · [boutons et réglages sur téléphone](10-etagere-boutons.png) (US-41) · [page série](10-etagere-serie.png) · [téléphone](10-etagere-telephone.png) · [mode sombre](10-etagere-sombre.jpg) · [tirage au sort](10-etagere-tirage.jpg) · [tableau de bord](10-etagere-tableau.jpg) · [notes en piles](10-etagere-notes.jpg) · [bilan](10-etagere-bilan.jpg) · [recommandations (statuts fictifs)](10-etagere-recos.jpg) | US-36 à US-41 |
 
 ### Captures (desktop, mode clair)
 
@@ -30,8 +30,10 @@ Les autres variantes (mobile, sombre, aucun résultat, Undertaker) sont sur le c
 Depuis le 2026-12-29, le site applique le look **« L'étagère »** (US-36 à US-39), qui remplace le thème « Planche » (US-27). Le PO veut un site ludique, pour lui et sa famille. Captures : ligne 10 du tableau ci-dessus. Les descriptions d'écrans plus bas datent des premières maquettes : en cas d'écart, la ligne 10 fait foi.
 
 ### Principes
-- Les couvertures sont le décor, tout le reste se tait : aplats francs, coins quasi droits, ni trame ni ombre portée.
-- **Planche en bois** sous tout ce qui est un album (`--bois`, `--chant`). Une série = une couverture de face, puis la **tranche** de chaque autre tome.
+- Les couvertures sont le décor, tout le reste se tait : aplats francs, coins quasi droits, pas de trame ; la seule ombre est celle des planches.
+- **Planche en bois** fine sous tout ce qui est un album (`--planche` : arête claire, bois, chant, ombre douce ; US-41).
+- **Boutons** en pastille, sans contour, zone à toucher de 44 px au moins ; l'actif est plein `--ink`. Couvertures et encarts gardent leurs angles droits.
+- **Rangement** : Une série = une couverture de face, puis la **tranche** de chaque autre tome.
 - **Couleur des tranches** : `data/teintes.json`, relevée sur la couverture ; couleur de repli stable si la série n'y est pas. Texte blanc ou encre selon la luminance.
 - **Accueil** : étagère par défaut sur écran large (700 px et plus), cartes sur téléphone ; un bouton change de vue et le choix est retenu sur l'appareil. Les séries notées 10 sont en haut.
 - **On lit quoi ce soir ?** : tire un album possédé parmi les séries affichées, de préférence notées 7 ou plus.
@@ -70,8 +72,9 @@ Depuis le 2026-12-29, le site applique le look **« L'étagère »** (US-36 à U
 | `--rouge` | notes, chiffres, marque-page | `#B92F1C` | `#F08A74` |
 | `--onrouge` | texte sur `--rouge` | `#FFFFFF` | `#17223B` |
 | `--cyan` | anneau de focus de la recherche | `#2C7DA0` | `#7CC4E0` |
-| `--bois` | planche | `#C58A4A` | `#9A6632` |
-| `--chant` | chant de la planche | `#8F5E2B` | `#63401C` |
+| `--arete` | arête claire de la planche | `#E9C08E` | `#C79560` |
+| `--bois` | planche | `#C99559` | `#9A6A3A` |
+| `--chant` | chant de la planche | `#97683A` | `#5E3E1F` |
 | `--bandeau` | en-tête et pied de page | `#17223B` | `#0E1524` |
 
 ### Codes visuels des statuts (légende commune aux écrans)
