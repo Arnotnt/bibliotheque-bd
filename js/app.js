@@ -867,9 +867,10 @@ function goutsHTML(series) {
 function pageStats(series, recos) {
   const conteneur = document.getElementById('stats');
   conteneur.innerHTML = '<h1 class="page-title">Tableau de bord</h1>' + encart('Chiffres clés', () => resumeHTML(series)) +
+    '<div class="panels"><div class="colonne">' + encart('Pile à lire', () => pileHTML(series)) + encart('À paraître', () => aParaitreHTML(series)) + '</div>' +
+    encart('À lire', () => aLireHTML(series)) + '</div>' +
     encart('À acheter', () => achatsHTML(series, recos)) +
-    '<div class="panels">' + encart('Pile à lire', () => pileHTML(series)) + encart('À paraître', () => aParaitreHTML(series)) +
-    encart('À lire', () => aLireHTML(series)) + encart('Mes notes', () => notesHTML(series)) +
+    '<div class="panels">' + encart('Mes notes', () => notesHTML(series)) +
     encart('Mes goûts en chiffres', () => goutsHTML(series)) + '</div>';
   if (document.getElementById('total-envies')) initAchats();
   const toutes = document.getElementById('gouts-toutes');
@@ -983,12 +984,11 @@ function envieRecoHTML({ r, tomes }) {
 }
 
 /** Case à cocher d'une option de la liste (classiques, recos), avec un aperçu des titres. */
-function optionAchatHTML(id, libelle, groupe, titre, vide) {
+function optionAchatHTML(id, libelle, groupe, titre) {
   const nb = groupe.reduce((n, x) => n + x.tomes.length, 0);
-  const apercu = groupe.length
-    ? '(' + esc(groupe.slice(0, 3).map(titre).join(', ')) + (groupe.length > 3 ? '…' : '') + ' · ' + nb + ' ' + pluriel(nb, 'tome') + ')'
-    : '(' + vide + ')';
-  return '<label' + (groupe.length ? '' : ' class="desactive"') + '><input type="checkbox" id="' + id + '"' + (groupe.length ? '' : ' disabled') + '> ' +
+  const apercu = '(' + esc(groupe.slice(0, 3).map(titre).join(', ')) + (groupe.length > 3 ? '…' : '') + ', ' + nb + ' ' + pluriel(nb, 'tome') + ')';
+  // Rien à ajouter : l'option disparaît (US-40).
+  return '<label' + (groupe.length ? '' : ' hidden') + '><input type="checkbox" id="' + id + '"' + (groupe.length ? '' : ' disabled') + '> ' +
     '<span>' + libelle + ' <span class="hint">' + apercu + '</span></span></label>';
 }
 
@@ -1009,20 +1009,17 @@ function achatsHTML(series, recos) {
     .sort((a, b) => collator.compare(a.r.titre, b.r.titre));
   return '<section class="panel achats" aria-labelledby="t-achats">' +
     '<div class="envies-head"><div><h2 id="t-achats">À acheter</h2>' +
-      '<p>Les tomes parus qui me manquent, dans les séries qui me plaisent. Triés par note.</p></div>' +
-      '<div class="envies-total" id="total-envies" aria-live="polite"></div></div>' +
-    '<div class="envies-options">' +
-      '<div class="envies-cases">' +
-        optionAchatHTML('avec-classiques', 'Ajouter les classiques', classiques, x => x.s.titre, 'aucun') +
-        optionAchatHTML('avec-recos', 'Ajouter les recos qui m’intéressent', interesse, x => x.r.titre, 'aucune reco marquée « intéressé » pour l’instant') +
-      '</div>' +
+      '<p><strong id="total-envies" aria-live="polite"></strong> pour compléter les séries qui me plaisent, la mieux notée d’abord.</p></div>' +
       '<button type="button" class="btn-print" id="imprimer">' +
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>' +
-        'Imprimer la liste</button>' +
-    '</div>' +
+        'Imprimer la liste</button></div>' +
     groupeEnviesHTML('Mes séries', '', gouts) +
     '<div id="groupe-classiques" hidden>' + groupeEnviesHTML('Classiques', 'achetés par fidélité', classiques) + '</div>' +
     '<div id="groupe-recos" hidden>' + groupeEnviesHTML('Recos qui m’intéressent', 'séries à commencer', interesse, envieRecoHTML) + '</div>' +
+    '<div class="envies-options">' +
+      optionAchatHTML('avec-classiques', 'Ajouter les classiques', classiques, x => x.s.titre) +
+      optionAchatHTML('avec-recos', 'Ajouter les recos qui m’intéressent', interesse, x => x.r.titre) +
+    '</div>' +
   '</section>';
 }
 
@@ -1047,7 +1044,7 @@ function initAchats() {
     const visibles = [...document.querySelectorAll('.achats .groupe-envies')].filter(g => !g.closest('[hidden]'));
     const nbTomes = visibles.reduce((n, g) => n + g.querySelectorAll('.fiches > li, .tomes-grid > li').length, 0);
     const nbSeries = visibles.reduce((n, g) => n + g.querySelectorAll('.envie').length, 0);
-    total.innerHTML = nbTomes + '<small>' + pluriel(nbTomes, 'tome') + ' · ' + nbSeries + ' ' + pluriel(nbSeries, 'série') + '</small>';
+    total.textContent = nbTomes + ' ' + pluriel(nbTomes, 'tome') + ' dans ' + nbSeries + ' ' + pluriel(nbSeries, 'série');
     history.replaceState(null, '', url.toString() ? '?' + url : location.pathname);
   }
   options.forEach(o => o.box.addEventListener('change', maj));

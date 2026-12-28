@@ -486,6 +486,10 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .histo-note { margin: 0; font-size: 13px; color: var(--ink2); }
 .histo-resume { font-size: 14px; }
 
+.colonne { display: flex; flex-direction: column; gap: 16px; }
+.colonne:empty { display: none; }
+.colonne > :last-child { flex: 1; }
+
 /* Piles d'albums vus par la tranche (US-38) : notes et pile à lire. */
 .dos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .dos a { display: flex; align-items: center; height: 21px; padding: 0 8px 0 13px; overflow: hidden; background: var(--teinte); color: var(--sur-teinte); font-family: var(--f-lettrage); font-size: 14px; line-height: 1; text-decoration: none; box-shadow: inset 0 -1px var(--surf), inset 6px 0 var(--teinte), inset 8px 0 color-mix(in srgb, var(--sur-teinte) 55%, transparent); }
@@ -583,20 +587,14 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 /* ---------- À acheter (US-18, dans le tableau de bord depuis US-25) — maquette docs/mockups/05-envies.png ---------- */
 .envies-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .envies-head p { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
-.envies-total {
-  padding: 6px 14px; border-radius: 3px; background: var(--misstint); border: 2px dashed var(--miss);
-  color: var(--miss); font-family: var(--f-lettrage); font-size: 30px; letter-spacing: 0.03em; line-height: 1.1; text-align: center;
-}
-.envies-total small { display: block; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 13px; font-weight: 700; }
-.envies-options {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-  padding: 10px 12px; background: var(--surf2); border: 2px solid var(--ink); border-radius: 2px;
-}
+.envies-head strong { color: var(--miss); }
+.envies-options { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .envies-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 15px; }
 .envies-options input { width: 20px; height: 20px; flex: none; accent-color: var(--read); }
 .envies-options .hint { color: var(--ink2); font-size: 14px; }
-.envies-cases { display: flex; flex-direction: column; }
-.envies-options label.desactive { cursor: default; color: var(--ink2); }
+.envies-options label[hidden] { display: none; }
+/* Un seul groupe affiché : son titre n'apprend rien. */
+.achats:not(:has(.envies-options input:checked)) .groupe-titre { display: none; }
 .envie .note-reco { background: var(--readtint); color: var(--read); }
 .btn-print {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 4px;
@@ -609,7 +607,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 /* Une série : ses tomes à acheter de face, posés sur une planche (US-33, US-38). */
 .envies { align-items: flex-start; }
 .envie { width: calc(var(--n) * 118px + 22px); min-width: 190px; max-width: 100%; }
-.envie-tete { min-height: 64px; display: flex; flex-direction: column; justify-content: flex-end; padding-right: 12px; }
+.envie-tete { min-height: 68px; display: flex; flex-direction: column; justify-content: flex-end; padding-right: 12px; }
 .envie h3 { margin: 0; font-size: 21px; line-height: 1.05; }
 .envie h3 a { text-decoration: none; }
 .envie h3 a:hover { text-decoration: underline; }
@@ -620,9 +618,17 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 .fiche .vignette .cell { font-size: 34px; }
 .fiche .num { font-size: 13px; color: var(--ink2); }
 .fiche .num::before { content: ""; display: block; height: 19px; margin: 0 -7px 9px; background: linear-gradient(var(--bois) 0 14px, var(--chant) 0); }
+.fiche > * { flex-shrink: 0; }
 .fiche .titre { font-family: var(--f-lettrage); font-size: 17px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fiche .ean { margin-top: 3px; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: -.2px; white-space: nowrap; }
 .fiche .deja-lu { font-size: 13px; font-weight: 700; color: var(--read); }
+/* Une seule planche continue sous toutes les séries d'une rangée. */
+@media screen and (min-width: 521px) {
+  .envie { flex-grow: 1; }
+  .envie .fiches { grid-auto-rows: 272px; gap: 14px; background: repeating-linear-gradient(transparent 0 139px, var(--bois) 0 153px, var(--chant) 0 158px, transparent 0 286px); }
+  .fiche .vignette { flex: none; height: 139px; aspect-ratio: auto; }
+  .fiche .num::before { background: none; }
+}
 @media (max-width: 520px) {
   .envie .fiches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   .envie { width: 100%; }
@@ -630,8 +636,8 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
 }
 @media print {
   /* Tableau de bord : seule la liste à acheter s'imprime. Le bilan s'imprime en entier (BUG-05). */
-  .site-header, .envies-options, .site-footer,
-  [data-page="stats"] .page-title, [data-page="stats"] .kpis, [data-page="stats"] .panels, .bilan-annee { display: none !important; }
+  .site-header, .btn-print, .envies-options, .site-footer,
+  [data-page="stats"] .page-title, [data-page="stats"] .phrase, [data-page="stats"] .panels, .bilan-annee { display: none !important; }
   .achats { border: none; padding: 0; }
   body { background: #fff; background-image: none; }
   .achats, .envie { box-shadow: none; }
