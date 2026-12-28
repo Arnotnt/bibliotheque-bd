@@ -37,7 +37,7 @@
 
 /* Lampe allumée (thème sombre) : une lumière chaude tombe sur les rayons depuis l'en-tête. */
 @media screen { :root[data-theme="dark"] body {
-  background-image: radial-gradient(ellipse min(900px, 95vw) 720px at 50% 40px, #6A5638 0, #4A4438 34%, #2B3040 66%, transparent 100%); background-repeat: no-repeat;
+  background-image: radial-gradient(ellipse min(900px, 95vw) 720px at 50% 40px, #554733 0, #443F36 34%, #2B3040 66%, transparent 100%); background-repeat: no-repeat;
 } }
 
 body {
@@ -667,7 +667,7 @@ main.page-auteur { padding-top: 8px; gap: 18px; }
   .histo-annees-axe button { font-size: 11px; letter-spacing: -0.02em; }
 }
 @media print {
-  .bar, .bar span, .histo i, .swatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .bar, .bar span, .histo i, .dos a, .tranche, .face { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .histo-defile { overflow: visible; }
   .histo-large { min-width: 0; }
   .histo-annees-axe button { writing-mode: vertical-rl; justify-self: center; text-decoration: none; }

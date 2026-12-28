@@ -49,7 +49,8 @@ Sources, dans cet ordre :
    - L'ajouter dans `data/couvertures_manuelles.json` (clés triées), puis relancer `python3 scripts/couvertures.py`.
    - Jamais de scraping de la Fnac ni de Google Books (US-15).
 3. Couverture d'un tome (US-33) : le script la trouve via l'EAN. Pour un tome **à acheter** sans image sur Open Library, en ajouter une de la même façon dans `data/couvertures_tomes_manuelles.json` (`{ serie_id: { "tome": url } }`), puis relancer le script.
-4. Lister dans le commit les couvertures choisies par Claude, pour qu'Arnaud puisse les corriger.
+4. Nouvelle série : ajouter dans `data/teintes.json` (clés triées) la couleur dominante de sa couverture, en `#RRGGBB` majuscules (US-36). Si l'image n'est pas consultable, ne rien ajouter : le site prend une couleur de repli.
+5. Lister dans le commit les couvertures choisies par Claude, pour qu'Arnaud puisse les corriger.
 
 ## 5. Note et avis (si Arnaud en donne)
 - `note` : entier de 0 à 10, au sens de DATA-03 (« dans son genre »).
