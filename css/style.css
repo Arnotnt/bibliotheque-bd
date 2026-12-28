@@ -477,6 +477,7 @@ main.page-stats { padding-top: 20px; gap: 18px; }
 .histo i { display: block; width: 100%; border: 2px solid var(--ink); border-bottom: 0; background: var(--surf2); }
 .histo i.top { background: var(--jaune); }
 .histo-annees i { border: 0; }
+.histo-annees i.coupee { border-top: 5px dashed var(--surf); }
 .histo-annees div:has(.top) b { color: var(--rouge); font-size: 19px; font-family: var(--f-lettrage); }
 .histo i.coupee { border-top: 5px dashed var(--ink); }
 .histo i.zero { border-width: 1px; background: var(--surf2); }

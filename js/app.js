@@ -1223,7 +1223,7 @@ function bilanHTML(b) {
   const n = (x, un, plusieurs) => '<strong>' + x + '</strong> ' + pluriel(x, un, plusieurs);
   const phrase = '<p class="phrase">' + n(b.albums, 'album lu', 'albums lus') + ' dans ' + n(b.seriesLues.length, 'série') +
     (b.commencees.length ? ', dont ' + n(b.commencees.length, 'commencée', 'commencées') + ' cette année-là' : '') + '.' +
-    (b.meilleures.length ? ' Meilleure note : ' + b.meilleures.slice(0, 3).map(x => '<a href="' + lienSerie(x.s) + '">' + esc(x.s.titre) + '</a>').join(', ') +
+    (b.meilleures.length ? ' Meilleure note\u00a0: ' + b.meilleures.slice(0, 3).map(x => '<a href="' + lienSerie(x.s) + '">' + esc(x.s.titre) + '</a>').join(', ') +
       (b.meilleures.length > 3 ? ' et ' + (b.meilleures.length - 3) + ' ' + pluriel(b.meilleures.length - 3, 'autre') : '') + ', ' + b.meilleures[0].s.note + '\u00a0sur\u00a010.' : '') + '</p>';
   const genres = b.topGenres.slice(0, 5);
   const maxG = genres.length ? genres[0].n : 1;
