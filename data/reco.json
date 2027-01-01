@@ -71,5 +71,73 @@
     ],
     "date_reco": "2026-12-01",
     "statut": "rejeté"
+  },
+  {
+    "id": "les-5-terres-shin-taku",
+    "titre": "Les 5 Terres : Shin Taku",
+    "auteurs": [
+      "Lewelyn",
+      "Sylvain Guinebaud"
+    ],
+    "editeur": "Delcourt",
+    "tomes_parus": 1,
+    "statut_serie": "terminée",
+    "parution": "One-shot (collection Terres de légendes), paru le 10/12/2026",
+    "pourquoi": "Nouveauté du collectif Lewelyn, scénariste des 5 Terres (8/10) : un récit complet dans le même univers, centré sur le commissaire Shin Taku, qui doit convoyer un criminel dangereux à bord d'une jonque. Un huis clos policier dans une fantasy animalière que j'aime déjà.",
+    "series_liees": [
+      "les-5-terres"
+    ],
+    "sources": [
+      "https://unidivers.fr/les-5-terres-shin-taku-pouvoir-jonque/",
+      "https://www.ludum.fr/bd/les-5-terres-shin-taku-1005616"
+    ],
+    "date_reco": "2027-01-01",
+    "statut": "à découvrir"
+  },
+  {
+    "id": "les-aigles-de-rome",
+    "titre": "Les Aigles de Rome",
+    "auteurs": [
+      "Enrico Marini"
+    ],
+    "editeur": "Dargaud",
+    "tomes_parus": 9,
+    "statut_serie": "en cours",
+    "parution": "9 tomes depuis 2007, le T9 le 09/10/2026",
+    "pourquoi": "La grande série historique d'Enrico Marini, seul aux commandes comme dans Noir Burlesque (9/10) et dessinateur du Scorpion (8/10) : la Rome d'Auguste et la Germanie d'Arminius, des planches spectaculaires et un récit adulte, dans la veine de mes séries historiques préférées.",
+    "series_liees": [
+      "noir-burlesque",
+      "le-scorpion"
+    ],
+    "sources": [
+      "https://www.e.leclerc/fp/9782505142683",
+      "https://www.critiqueslibres.com/livre/74125-les-aigles-de-rome-livre-ix-marini-enrico"
+    ],
+    "date_reco": "2027-01-01",
+    "statut": "à découvrir"
+  },
+  {
+    "id": "le-dernier-atlas",
+    "titre": "Le Dernier Atlas",
+    "auteurs": [
+      "Fabien Vehlmann",
+      "Gwen de Bonneval",
+      "Hervé Tanquerelle"
+    ],
+    "editeur": "Dupuis",
+    "tomes_parus": 3,
+    "statut_serie": "terminée",
+    "parution": "3 tomes, de mars 2019 au T3 en septembre 2021",
+    "pourquoi": "Une uchronie où la France a gardé ses robots géants, les Atlas, sur fond de guerre d'Algérie : le souffle de Goldorak (10/10) et la grande Histoire mêlée à la fiction comme dans La Bombe (10/10), en 3 tomes, terminée.",
+    "series_liees": [
+      "goldorak",
+      "la-bombe"
+    ],
+    "sources": [
+      "https://www.bedetheque.com/BD-Dernier-Atlas-Tome-3TL-432089.html",
+      "https://leclaireur.fnac.com/article/cp45788-le-dernier-atlas-une-uchronie-sur-fond-de-guerre-dalgerie/"
+    ],
+    "date_reco": "2027-01-01",
+    "statut": "à découvrir"
   }
 ]

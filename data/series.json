@@ -119,7 +119,20 @@
     "suivie": true,
     "note": 9,
     "avis": "Classique incontournable.",
-    "regard": "classique"
+    "regard": "classique",
+    "a_paraitre": [
+      {
+        "tome": 42,
+        "titre": null,
+        "date": "2027-10-28",
+        "a_verifier": false,
+        "sources": [
+          "https://www.livreshebdo.fr/article/le-nouvel-album-dasterix-attendu-le-28-octobre-2027",
+          "https://www.ludum.fr/blog/actu-bd-mangas-comics/retour-au-village-gaulois-les-premieres-revelations-sur-le-42e-album-d-asterix-attendu-en-2027",
+          "https://www.dhnet.be/dernieres-depeches/2026/12/14/le-prochain-asterix-attendu-fin-octobre-en-librairie-XRJHWATYGRATXHGP62N7J5C27Y/"
+        ]
+      }
+    ]
   },
   {
     "id": "blacksad",
@@ -1160,11 +1173,12 @@
       {
         "tome": 5,
         "titre": null,
-        "date": null,
+        "date": "2027",
         "a_verifier": true,
         "sources": [
           "https://en.wikipedia.org/wiki/Saint_Seiya:_Time_Odyssey",
-          "https://www.senscritique.com/groupe/Saint_Seiya_Les_Chevaliers_du_Zodiaque_Time_Odyssey/53799"
+          "https://www.senscritique.com/groupe/Saint_Seiya_Les_Chevaliers_du_Zodiaque_Time_Odyssey/53799",
+          "https://saintseiya.fr/blog/mangas/spin-off/saint-seiya-time-odyssey-edition-standard-fr-jp.html"
         ]
       }
     ]
