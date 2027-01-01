@@ -1026,6 +1026,15 @@
     "date_ajout": "2026-11-29"
   },
   {
+    "serie_id": "friday",
+    "tome": 2,
+    "titre": "Livre 2",
+    "ean": "9782344055045",
+    "possede": false,
+    "lu": true,
+    "date_ajout": "2027-01-01"
+  },
+  {
     "serie_id": "gaston-lagaffe",
     "tome": 5,
     "titre": "Le Lourd Passé de Lagaffe",
